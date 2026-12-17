@@ -2,10 +2,15 @@
   "name": "packaging-epr",
   "private": true,
   "type": "module",
-  "workspaces": ["checker", "app"],
-  "engines": { "node": ">=22.6" },
+  "workspaces": [
+    "checker",
+    "app"
+  ],
+  "engines": {
+    "node": ">=22.6"
+  },
   "scripts": {
-    "test": "npm test -w checker",
+    "test": "npm test -w checker && npm test -w app",
     "typecheck": "npm run typecheck -w checker && npm run typecheck -w app",
     "build": "npm run build -w app"
   }

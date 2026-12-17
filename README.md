@@ -21,7 +21,16 @@ If port 3000 is taken, run `WEB_PORT=3080 docker compose up --build` and use tha
 
 The first start creates the database and adds one made-up brand, Quill Creek Provisions, with four SKUs, four suppliers and four spec requests. Ridgeline Glass has answered. Coastal Closures is the open request linked above. Brightprint Labels was asked 25 days ago and hasn't answered, so the worker flags it overdue in its log. Restarting never re-seeds: anything you enter stays until you run `docker compose down -v`, which wipes the database.
 
-## Asking a supplier for specs
+## Adding a brand that signs up
+
+Add the brand with its SKUs. A Shopify product export works as the SKU file: the SKU code in the first column, the product name in the second.
+
+```bash
+docker compose exec -T web npm run brand -- --name "Larch Hill Apothecary" --contact "Sam Okafor" --email sam@larchhill.example --skus-csv - < skus.csv
+```
+
+Or name SKUs one at a time with `--sku "LH-BALM-2=Lip balm, 2 oz tin"`. Running it again adds new SKUs and renames changed ones; nothing gets deleted.
+
 
 Requests are created from the command line, so there's no admin screen to protect:
 
@@ -35,6 +44,28 @@ It prints a link to email the supplier. The link is the only key to that request
 docker compose exec web npm run requests
 ```
 
+## Turning specs into the spreadsheet
+
+Once suppliers answer, list what the brand may use. Each spec has a short id:
+
+```bash
+docker compose exec web npm run specs -- --brand "Larch Hill Apothecary"
+```
+
+That list includes specs other brands asked for, when the supplier agreed any brand buying the same item may use them. Then say which products each component goes on, and how many per product:
+
+```bash
+docker compose exec web npm run link -- --brand "Larch Hill Apothecary" --component ba390f8a --sku LH-SALVE-10 --units 1
+```
+
+A spec the supplier shared with one brand only can't be linked to another brand's SKU: the command refuses and tells you to send that supplier a request. Add `--remove` to take a component off a SKU.
+
+To get it all into the spreadsheet, export one brand to CSV. There's a row per SKU and component with the weight per SKU worked out. SKUs with no packaging linked and specs not on any SKU get rows of their own, so the gaps show.
+
+```bash
+docker compose exec -T web npm run -s export -- --brand "Larch Hill Apothecary" > larch-hill-packaging.csv
+```
+
 The worker checks every ten minutes and logs any request open for more than 21 days, since the test counts specs returned within three weeks. Watch it with `docker compose logs -f worker`.
 
 ## What's in here
@@ -44,6 +75,8 @@ The worker checks every ten minutes and logs any request open for more than 21 d
 `app/` is one Node server, one worker and the two browser pages. Node 24 runs the TypeScript sources directly. Only the pages are built, by Vite. The database is plain SQL in `app/migrations/`, applied in order on start.
 
 The checker page never calls the server, so it can also be hosted on its own. `npm run build:checker -w app` writes it alone to `app/dist-checker/`, with a security-headers file that blocks the page from sending anything anywhere, a robots file and a 404 page. Set `VITE_CONTACT_EMAIL` at build time to show a line inviting brands to write in.
+
+When at least one state applies, the page offers to file for the brand. The test quotes two prices to half the leads each, so the link in each email carries one: `?price=1500` or `?price=3000`. Without one, the page leaves the price for the call. Set `VITE_BOOKING_URL` at build time to show a booking button, or `VITE_CONTACT_EMAIL` to show an address. With neither, it asks the reader to reply to the email that brought them.
 
 Nothing is hosted yet. When it is, the plan agreed on 17 December 2026 is Cloudflare Pages on its free pages.dev address, uploading that folder directly so the repo itself is never pushed, and no contact line until there's a business address.
 

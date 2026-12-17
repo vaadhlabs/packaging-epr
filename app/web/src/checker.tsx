@@ -7,6 +7,14 @@ import { check, RULES, type Answer, type Source, type StateCode, type StateResul
 
 const STATES: StateCode[] = ["CA", "CO", "OR"];
 const contact = import.meta.env.VITE_CONTACT_EMAIL as string | undefined;
+const booking = import.meta.env.VITE_BOOKING_URL as string | undefined;
+
+// The test quotes two prices, to half the leads each. The link in each email
+// says which one that lead sees: ?price=1500 or ?price=3000. Any other value,
+// or none, shows no price and leaves it for the call.
+const PRICES = { "1500": "$1,500", "3000": "$3,000" } as const;
+const priceParam = new URLSearchParams(location.search).get("price");
+const price = priceParam && priceParam in PRICES ? PRICES[priceParam as keyof typeof PRICES] : null;
 
 // Dates are calendar dates, not instants: format them in UTC so no time zone shifts the day.
 const day = (iso: string) =>
@@ -93,6 +101,7 @@ function App() {
           {results.map((r) => (
             <StateSection key={r.state} result={r} answers={answers} setAnswer={(k, v) => setAnswers({ ...answers, [k]: v })} />
           ))}
+          {results.some((r) => r.outcome === "applies") && <Offer />}
         </>
       )}
 
@@ -101,13 +110,34 @@ function App() {
           Every rule on this page links to the law or agency page it comes from, with the day we last read it. Rules
           change: check the source before you rely on a date. This page isn't legal advice.
         </p>
-        {contact && (
-          <p>
-            We prepare and file these reports for small brands. Write to <a href={`mailto:${contact}`}>{contact}</a>.
-          </p>
-        )}
       </footer>
     </main>
+  );
+}
+
+function Offer() {
+  return (
+    <section className="offer">
+      <h2>We can file these reports for you</h2>
+      <p>
+        We prepare and file these reports for small brands. The hard part is usually getting weights and materials from
+        your co-packer and packaging suppliers. We ask them for you.
+      </p>
+      <p>
+        {price ? `${price}, a fixed price,` : "A fixed price"} covers preparing and filing your 2027 reports for California,
+        Colorado and Oregon. You pay a $500 deposit now, and it's taken off the fee. If we can't file for you, we refund it.
+      </p>
+      <p>
+        On a 20-minute call we'll show you exactly what we'd need from you.{" "}
+        {booking ? (
+          <a className="button" href={booking} target="_blank" rel="noreferrer">Pick a time for the call</a>
+        ) : contact ? (
+          <>Write to <a href={`mailto:${contact}`}>{contact}</a> and we'll set it up.</>
+        ) : (
+          <>Reply to the email that brought you here and we'll set it up.</>
+        )}
+      </p>
+    </section>
   );
 }
 

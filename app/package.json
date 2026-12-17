@@ -12,7 +12,12 @@
     "request": "node src/cli/new-request.ts",
     "requests": "node src/cli/list-requests.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p web/tsconfig.json",
-    "build:checker": "vite build --mode checker"
+    "build:checker": "vite build --mode checker",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"test/*.test.ts\"",
+    "brand": "node src/cli/brand.ts",
+    "specs": "node src/cli/specs.ts",
+    "link": "node src/cli/link.ts",
+    "export": "node src/cli/export.ts"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",

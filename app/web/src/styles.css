@@ -68,3 +68,6 @@ td.date { white-space: nowrap; width: 1%; padding-right: 20px; }
 .dispute ul { padding-left: 20px; }
 .row > .field { display: flex; flex-direction: column; }
 .row > .field > input, .row > .field > select { margin-top: auto; }
+.offer { margin-top: 48px; padding: 24px 28px 12px; background: var(--accent-soft); border-radius: 8px; }
+.offer h2 { margin-top: 0; }
+a.button { display: inline-block; margin-top: 8px; background: var(--accent); color: #fff; padding: 11px 18px; border-radius: 6px; font-weight: 600; text-decoration: none; }
