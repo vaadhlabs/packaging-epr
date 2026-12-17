@@ -2,17 +2,27 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 
-const web = fileURLToPath(new URL("./web/", import.meta.url));
+const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+const web = here("./web/");
 
-// Two pages. index.html is the checker and needs no server, so `dist/index.html`
-// plus its assets can be hosted as static files on their own.
-export default defineConfig({
-  root: web,
-  plugins: [react()],
-  build: {
-    outDir: fileURLToPath(new URL("./dist/", import.meta.url)),
-    emptyOutDir: true,
-    rollupOptions: { input: { index: web + "index.html", spec: web + "spec.html" } },
-  },
-  server: { proxy: { "/api": "http://localhost:3000" } },
+// Two builds from the same pages.
+// The default build serves both pages from our own server (dist/).
+// `--mode checker` builds the checker alone into dist-checker/, with the host
+// files in web/static-checker/ (security headers, robots.txt, a 404 page). It
+// has no server calls, so any static host can serve that folder as it is.
+export default defineConfig(({ mode }) => {
+  const checkerOnly = mode === "checker";
+  return {
+    root: web,
+    plugins: [react()],
+    publicDir: checkerOnly ? here("./web/static-checker/") : false,
+    build: {
+      outDir: here(checkerOnly ? "./dist-checker/" : "./dist/"),
+      emptyOutDir: true,
+      rollupOptions: {
+        input: checkerOnly ? { index: web + "index.html" } : { index: web + "index.html", spec: web + "spec.html" },
+      },
+    },
+    server: { proxy: { "/api": "http://localhost:3000" } },
+  };
 });

@@ -43,7 +43,9 @@ The worker checks every ten minutes and logs any request open for more than 21 d
 
 `app/` is one Node server, one worker and the two browser pages. Node 24 runs the TypeScript sources directly. Only the pages are built, by Vite. The database is plain SQL in `app/migrations/`, applied in order on start.
 
-The checker page never calls the server. `npm run build -w app` writes it to `app/dist/index.html` with its assets, and those files can be hosted on their own as a static site. Set `VITE_CONTACT_EMAIL` at build time to show a line inviting brands to write in.
+The checker page never calls the server, so it can also be hosted on its own. `npm run build:checker -w app` writes it alone to `app/dist-checker/`, with a security-headers file that blocks the page from sending anything anywhere, a robots file and a 404 page. Set `VITE_CONTACT_EMAIL` at build time to show a line inviting brands to write in.
+
+Nothing is hosted yet. When it is, the plan agreed on 17 December 2026 is Cloudflare Pages on its free pages.dev address, uploading that folder directly so the repo itself is never pushed, and no contact line until there's a business address.
 
 ## Keeping the state rules honest
 
