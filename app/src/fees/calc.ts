@@ -47,6 +47,10 @@ export interface SoldSku {
   name: string | null;
   units: number;
   orderLines: number;
+  /** Where the units came from, e.g. "Shopify 1,200; wholesale 4,800". */
+  sources?: string;
+  /** Units another file also carried for the same orders, counted once. */
+  countedOnce?: number;
 }
 
 export interface PackedComponent {
@@ -67,6 +71,8 @@ export interface FeeLine {
   product: string | null;
   unitsSold: number;
   orderLines: number;
+  unitsBySource: string | null;
+  unitsCountedOnce: number;
   component: string;
   componentId: string;
   supplier: string;
@@ -140,6 +146,7 @@ export function estimateState(
       const pounds = (shipped * c.weightGrams) / GRAMS_PER_LB;
       const base = {
         sku: s.sku, product: s.name, unitsSold: s.units, orderLines: s.orderLines,
+        unitsBySource: s.sources ?? null, unitsCountedOnce: s.countedOnce ?? 0,
         component: c.stockItem, componentId: c.shortId, supplier: c.supplier, specFrom: c.specFrom,
         unitsPerSku: c.unitsPerSku, componentsShipped: shipped, gramsEach: c.weightGrams, pounds: round3(pounds),
       };

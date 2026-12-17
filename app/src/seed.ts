@@ -8,6 +8,8 @@ import { readFileSync } from "node:fs";
 import { pool, withTransaction } from "./db.ts";
 import { parseShopifyOrders } from "./sales/shopify.ts";
 import { importSales } from "./sales/import.ts";
+import { parseAmazonOrders } from "./sales/amazon.ts";
+import { parseWholesaleOrders } from "./sales/wholesale.ts";
 
 const BRAND = "Quill Creek Provisions";
 const SAMPLE_TOKEN = "sample-quill-creek-closures";
@@ -20,6 +22,7 @@ if (exists.rowCount) {
   console.log(`seed: added ${BRAND} with four suppliers and four spec requests`);
 }
 await seedFeeSample();
+await seedOtherChannels();
 await pool.end();
 
 async function seedBrand() {
@@ -141,4 +144,24 @@ async function seedFeeSample() {
     return importSales(c, brand.id, "shopify", "quill-creek-shopify-orders.csv", parseShopifyOrders(csv));
   });
   console.log(`seed: added ${result.added} sample order lines for ${BRAND}`);
+}
+
+// The brand also sells on Amazon and to shops. Both sample files overlap
+// Shopify on purpose: the wholesale sheet repeats the wholesale orders
+// entered in Shopify as drafts (two without their Shopify number, one
+// short-shipped), and the Amazon report includes Shopify orders Amazon
+// shipped for the brand. The estimate counts each order once.
+async function seedOtherChannels() {
+  const brand = (await pool.query("select id from brands where name = $1", [BRAND])).rows[0];
+  if (!brand) return;
+  if ((await pool.query("select 1 from sales_imports where brand_id = $1 and source in ('amazon', 'wholesale')", [brand.id])).rowCount) {
+    console.log(`seed: ${BRAND} already has Amazon or wholesale sales, nothing to do`);
+    return;
+  }
+  const read = (name: string) => readFileSync(new URL(`../sample/${name}`, import.meta.url), "utf8");
+  const [amazon, wholesale] = await withTransaction(async (c) => [
+    await importSales(c, brand.id, "amazon", "quill-creek-amazon-all-orders.txt", parseAmazonOrders(read("quill-creek-amazon-all-orders.txt"))),
+    await importSales(c, brand.id, "wholesale", "quill-creek-wholesale.csv", parseWholesaleOrders(read("quill-creek-wholesale.csv"))),
+  ]);
+  console.log(`seed: added ${amazon.added} Amazon and ${wholesale.added} wholesale sample order lines for ${BRAND}`);
 }

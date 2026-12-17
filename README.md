@@ -19,7 +19,7 @@ Then open:
 
 If port 3000 is taken, run `WEB_PORT=3080 docker compose up --build` and use that port instead.
 
-The first start creates the database, loads CAA's 2027 fee rates and adds one made-up brand, Quill Creek Provisions, with four SKUs, five suppliers, five spec requests and a year of Shopify orders. Ridgeline Glass and Pinecrest Paperboard have answered. Coastal Closures is the open request linked above. Brightprint Labels was asked 25 days ago and hasn't answered, so the worker flags it overdue in its log. Restarting never re-seeds: anything you enter stays until you run `docker compose down -v`, which wipes the database.
+The first start creates the database, loads CAA's 2027 fee rates and adds one made-up brand, Quill Creek Provisions, with four SKUs, five suppliers, five spec requests and a year of sales from Shopify, Amazon and a wholesale sheet that overlap the way real files do. Ridgeline Glass and Pinecrest Paperboard have answered. Coastal Closures is the open request linked above. Brightprint Labels was asked 25 days ago and hasn't answered, so the worker flags it overdue in its log. Restarting never re-seeds: anything you enter stays until you run `docker compose down -v`, which wipes the database.
 
 ## Adding a brand that signs up
 
@@ -72,13 +72,27 @@ The worker checks every ten minutes and logs any request open for more than 21 d
 
 The fee in each state is units shipped there, times the weight of each packaging component, times CAA's rate for that component's category. Three steps get a brand there.
 
-First, import its Shopify orders. In Shopify admin, export orders as CSV, then:
+First, import its sales. Three kinds of file work, and the command tells which it has from the columns:
+
+- **Shopify:** in Shopify admin, export orders as CSV.
+- **Amazon:** in Seller Central, download the All Orders report as a flat file (Reports, Fulfillment, All Orders).
+- **Wholesale:** a sheet saved as CSV, with an invoice or order number, date, ship-to state, SKU and quantity. `app/sample/wholesale-template.csv` has the columns. If quantities are in cases, add a "Units per case" column. If a wholesale order was also entered in Shopify, put its Shopify number in a "Shopify order" column.
 
 ```bash
 docker compose exec -T web npm run sales -- --brand "Larch Hill Apothecary" --file - < orders_export.csv
+docker compose exec -T web npm run sales -- --brand "Larch Hill Apothecary" --file - < amazon-all-orders.txt
+docker compose exec -T web npm run sales -- --brand "Larch Hill Apothecary" --file - < wholesale.csv
 ```
 
-An order line counts once, by order number, SKU and ship-to state, so importing an overlapping export again adds nothing. If an order's quantity has changed since the first import, the command keeps the first figure and lists the order so you can check it. Cancelled orders, orders shipped abroad, local pickups and items with no SKU are left out and counted.
+Within one source, an order line counts once by order number, SKU and ship-to state, so importing an overlapping export again adds nothing. If an order's quantity has changed since the first import, the command keeps the first figure and lists the order so you can check it. Cancelled orders, orders shipped abroad, local pickups, Amazon orders not yet shipped and items with no SKU are left out and counted.
+
+The same order often turns up in two files: a wholesale order also entered in Shopify as a draft, or a Shopify order that Amazon packed and shipped. The estimate counts it once, at the largest quantity any file gives, when a file links the two. The wholesale sheet's "Shopify order" column does this. So does the merchant order ID in Amazon's report, and an Amazon order number in a Shopify order's notes or tags. When nothing links them, both count, because under-reporting is the costlier mistake. A wholesale order that matches a store order's SKU, state and quantity within a week is listed under "Maybe counted twice". Settle each one:
+
+```bash
+docker compose exec web npm run match -- --brand "Larch Hill Apothecary" --order "Wholesale INV-2044" --with "Shopify #1004" --same --by "Raj" --reason "Same PO, entered in Shopify as a draft"
+```
+
+Use `--separate` instead when they really are two orders. If most of a brand's Amazon orders have a Shopify twin on the same day, the estimate says so: the store is probably pulling Amazon orders in, and both files carry the same sales.
 
 Second, place each component in CAA's categories. The rules work from the spec form's material and kind of item, but CAA also splits by size and, for some plastics, colour, which the form doesn't ask. Look at a component to see where it lands in each state and what's missing:
 
@@ -139,4 +153,4 @@ The rules live in `checker/src/rules.ts`. When you change one, re-read the sourc
 
 ## Not here yet, on purpose
 
-No sign-in, billing, audit trail, alerts or filing. Fee estimates come from Shopify orders only; Amazon and wholesale imports come next, along with the rule that keeps an order from counting twice when it appears in more than one source. Reports still go to CAA by hand through its portal. Apart from the static checker, nothing is deployed, and there is no pipeline.
+No sign-in, billing, audit trail, alerts or filing. Reports still go to CAA by hand through its portal. Apart from the static checker, nothing is deployed, and there is no pipeline.

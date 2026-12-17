@@ -6,51 +6,21 @@
 // at) on the first row of each order only; later rows of the same order
 // carry the order Name and the line item. We carry the order's values down.
 //
-// Counting once: the key is order, SKU and ship-to state. Two rows with the
-// same key in one file are added together (a SKU listed twice on one order);
-// the same key in a later file is skipped by the database, so importing an
-// overlapping export never counts a line twice.
+// Within a file, a SKU listed twice on one order is one line with both
+// quantities. Across files and sources, counting once is count-once.ts's job.
+//
+// An Amazon order number (three, seven and seven digits) in the order's
+// Notes, Note Attributes or Tags links it to that Amazon order: apps that
+// pull Amazon orders into Shopify write it there, so the same sale isn't
+// counted from both exports.
 
 import { parseCsv } from "../csv.ts";
+import { countryCode, mergeLine, SetAsideTally, stateCode, type OrderLine, type ParsedSales } from "./common.ts";
 
-export interface OrderLine {
-  orderRef: string;
-  sku: string;
-  state: string;
-  country: string;
-  quantity: number;
-  orderedOn: string;
-}
-
-export interface SetAside {
-  reason: string;
-  rows: number;
-  units: number;
-  examples: string[];
-}
-
-export interface ParsedSales {
-  lines: OrderLine[];
-  rowsRead: number;
-  setAside: SetAside[];
-}
+export type { OrderLine, ParsedSales, SetAside } from "./common.ts";
 
 const REQUIRED = ["Name", "Created at", "Lineitem quantity", "Lineitem sku", "Shipping Province", "Shipping Country"] as const;
-
-const STATE_NAMES: Record<string, string> = {
-  california: "CA", colorado: "CO", oregon: "OR",
-};
-
-function stateCode(raw: string): string {
-  const v = raw.trim();
-  if (/^[A-Za-z]{2}$/.test(v)) return v.toUpperCase();
-  return STATE_NAMES[v.toLowerCase()] ?? v;
-}
-
-function countryCode(raw: string): string {
-  const v = raw.trim().toUpperCase();
-  return v === "UNITED STATES" || v === "USA" ? "US" : v;
-}
+const AMAZON_ORDER_ID = /\b\d{3}-\d{7}-\d{7}\b/;
 
 export function parseShopifyOrders(text: string): ParsedSales {
   const rows = parseCsv(text.replace(/^﻿/, ""));
@@ -67,19 +37,11 @@ export function parseShopifyOrders(text: string): ParsedSales {
   const at = {
     name: col("Name"), created: col("Created at"), qty: col("Lineitem quantity"), sku: col("Lineitem sku"),
     province: col("Shipping Province"), country: col("Shipping Country"), cancelled: col("Cancelled at"),
+    notes: col("Notes"), attributes: col("Note Attributes"), tags: col("Tags"),
   };
 
-  const set = new Map<string, SetAside>();
-  const aside = (reason: string, units: number, example: string) => {
-    const s = set.get(reason) ?? { reason, rows: 0, units: 0, examples: [] };
-    s.rows++;
-    s.units += units;
-    if (s.examples.length < 3 && !s.examples.includes(example)) s.examples.push(example);
-    set.set(reason, s);
-  };
-
-  // Order-level values from the first row of each order.
-  const orders = new Map<string, { created: string; province: string; country: string; cancelled: string }>();
+  const tally = new SetAsideTally();
+  const orders = new Map<string, { created: string; province: string; country: string; cancelled: string; amazon: string | null }>();
   const merged = new Map<string, OrderLine>();
   let rowsRead = 0;
 
@@ -87,28 +49,28 @@ export function parseShopifyOrders(text: string): ParsedSales {
     rowsRead++;
     const cell = (i: number) => (i >= 0 ? (r[i] ?? "").trim() : "");
     const orderRef = cell(at.name);
-    if (!orderRef) { aside("Rows with no order number", 0, `row ${rowsRead + 1}`); continue; }
+    if (!orderRef) { tally.add("Rows with no order number", 0, `row ${rowsRead + 1}`); continue; }
     if (!orders.has(orderRef)) {
-      orders.set(orderRef, { created: cell(at.created), province: cell(at.province), country: cell(at.country), cancelled: cell(at.cancelled) });
+      const amazon = AMAZON_ORDER_ID.exec([cell(at.notes), cell(at.attributes), cell(at.tags)].join(" "))?.[0] ?? null;
+      orders.set(orderRef, { created: cell(at.created), province: cell(at.province), country: cell(at.country), cancelled: cell(at.cancelled), amazon });
     }
     const order = orders.get(orderRef)!;
     const qty = Number(cell(at.qty));
     const sku = cell(at.sku);
-    if (!Number.isInteger(qty) || qty <= 0) { aside("Rows with no quantity", 0, orderRef); continue; }
-    if (order.cancelled) { aside("Cancelled orders", qty, orderRef); continue; }
-    if (!sku) { aside("Line items with no SKU (gift cards, custom items)", qty, orderRef); continue; }
-    if (!order.country || !order.province) { aside("Orders with no shipping address (local pickup or digital)", qty, orderRef); continue; }
+    if (!Number.isInteger(qty) || qty <= 0) { tally.add("Rows with no quantity", 0, orderRef); continue; }
+    if (order.cancelled) { tally.add("Cancelled orders", qty, orderRef); continue; }
+    if (!sku) { tally.add("Line items with no SKU (gift cards, custom items)", qty, orderRef); continue; }
+    if (!order.country || !order.province) { tally.add("Orders with no shipping address (local pickup or digital)", qty, orderRef); continue; }
     const country = countryCode(order.country);
-    if (country !== "US") { aside("Orders shipped outside the US", qty, orderRef); continue; }
+    if (country !== "US") { tally.add("Orders shipped outside the US", qty, orderRef); continue; }
     const orderedOn = /^\d{4}-\d{2}-\d{2}/.exec(order.created)?.[0];
-    if (!orderedOn) { aside("Orders with a date we can't read", qty, `${orderRef} "${order.created}"`); continue; }
+    if (!orderedOn) { tally.add("Orders with a date we can't read", qty, `${orderRef} "${order.created}"`); continue; }
 
-    const state = stateCode(order.province);
-    const key = `${orderRef}\u0000${sku}\u0000${state}`;
-    const prior = merged.get(key);
-    if (prior) prior.quantity += qty;
-    else merged.set(key, { orderRef, sku, state, country, quantity: qty, orderedOn });
+    mergeLine(merged, {
+      orderRef, sku, state: stateCode(order.province), country, quantity: qty, orderedOn,
+      linkedTo: order.amazon ? { source: "amazon", ref: order.amazon } : null,
+    });
   }
 
-  return { lines: [...merged.values()], rowsRead, setAside: [...set.values()] };
+  return { lines: [...merged.values()], rowsRead, setAside: tally.list() };
 }

@@ -21,7 +21,8 @@
     "rates": "node src/fees/load-rates.ts",
     "sales": "node src/cli/sales.ts",
     "component": "node src/cli/component.ts",
-    "fees": "node src/cli/fees.ts"
+    "fees": "node src/cli/fees.ts",
+    "match": "node src/cli/match.ts"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",

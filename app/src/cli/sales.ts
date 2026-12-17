@@ -1,35 +1,51 @@
-// Imports a brand's Shopify orders export.
+// Imports a brand's orders: a Shopify orders export, an Amazon All Orders
+// report, or a wholesale sheet. It tells which from the columns.
 //   docker compose exec -T web npm run sales -- --brand "Brand" --file - < orders_export.csv
-// Import overlapping exports as often as you like: an order line already on
-// file (same order, SKU and ship-to state) is counted once.
+//   docker compose exec -T web npm run sales -- --brand "Brand" --file - < amazon-all-orders.txt
+//   docker compose exec -T web npm run sales -- --brand "Brand" --file - --source wholesale < wholesale.csv
+// Import overlapping files as often as you like: an order line already on
+// file from the same source is counted once, and the same order in two
+// sources is matched when the estimate runs.
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { parseArgs } from "node:util";
 import { pool, withTransaction } from "../db.ts";
 import { findBrand } from "../brand-specs.ts";
 import { parseShopifyOrders } from "../sales/shopify.ts";
+import { parseAmazonOrders } from "../sales/amazon.ts";
+import { parseWholesaleOrders } from "../sales/wholesale.ts";
 import { importSales } from "../sales/import.ts";
+import { detectSource, SOURCE_NAMES, type ParsedSales, type SalesSource } from "../sales/common.ts";
 
-const { values } = parseArgs({ options: { brand: { type: "string" }, file: { type: "string" } } });
+const { values } = parseArgs({ options: { brand: { type: "string" }, file: { type: "string" }, source: { type: "string" } } });
 if (!values.brand || !values.file) {
-  console.error('Usage: npm run sales -- --brand "Brand" --file orders_export.csv   (or --file - to read stdin)');
+  console.error('Usage: npm run sales -- --brand "Brand" --file orders.csv [--source shopify|amazon|wholesale]   (--file - reads stdin)');
   process.exit(1);
 }
+
+const READERS: Record<SalesSource, (text: string) => ParsedSales> = {
+  shopify: parseShopifyOrders,
+  amazon: parseAmazonOrders,
+  wholesale: parseWholesaleOrders,
+};
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 try {
   const text = readFileSync(values.file === "-" ? 0 : values.file, "utf8");
-  const parsed = parseShopifyOrders(text);
+  if (values.source && !(values.source in READERS)) throw new Error(`--source is shopify, amazon or wholesale, not "${values.source}".`);
+  const source = (values.source as SalesSource | undefined) ?? detectSource(text);
+  const parsed = READERS[source](text);
   const result = await withTransaction(async (c) => {
     const brand = await findBrand(c, values.brand!);
-    return { brand, ...(await importSales(c, brand.id, "shopify", values.file === "-" ? null : basename(values.file!), parsed)) };
+    return { brand, ...(await importSales(c, brand.id, source, values.file === "-" ? null : basename(values.file!), parsed)) };
   });
 
   const out = [
-    `${result.brand.name}: read ${plural(parsed.rowsRead, "row")} from the Shopify export.`,
-    `${plural(result.added, "order line")} added. ${plural(result.alreadyCounted, "order line")} already on file from an earlier import, so not counted again.`,
+    `${result.brand.name}: read ${plural(parsed.rowsRead, "row")} from the ${SOURCE_NAMES[source]} file.`,
+    `${plural(result.added, "order line")} added. ${plural(result.alreadyCounted, "order line")} already on file from an earlier ${SOURCE_NAMES[source]} import, so not counted again.`,
   ];
+  if (result.linked) out.push(`${plural(result.linked, "order line")} ${result.linked === 1 ? "names" : "name"} the same order in another sales file. The estimate matches them up and counts each order once.`);
   for (const s of result.setAside) {
     out.push(`Left out: ${s.reason}, ${plural(s.rows, "row")}${s.units ? `, ${plural(s.units, "unit")}` : ""} (for example ${s.examples.join(", ")}).`);
   }

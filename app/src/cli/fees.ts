@@ -69,6 +69,10 @@ function summarise(est: Estimate, prev?: { created_at: Date; as_of: string; tota
     out.push("Still waiting on specs from these suppliers, so what they make is missing from every state below:");
     out.push(...est.waitingOn.map((w) => `  ${w}`), "");
   }
+  if (est.salesNotes.length) {
+    out.push("Check in the sales files:");
+    out.push(...est.salesNotes.map((n) => `  ${n}`), "");
+  }
   for (const s of est.states) {
     const name = STATE_NAMES[s.state];
     if (s.lines.length === 0 && s.gaps.length === 0) {
@@ -80,6 +84,9 @@ function summarise(est: Estimate, prev?: { created_at: Date; as_of: string; tota
       continue;
     }
     out.push(`${name}: ${money(s.perPoundTotal)} at per-pound rates, on ${num(s.poundsPriced)} lb of packaging.`);
+    const sold = new Map(s.lines.map((l) => [l.sku, l]));
+    const once = [...sold.values()].reduce((t, l) => t + l.unitsCountedOnce, 0);
+    if (once) out.push(`  ${once.toLocaleString("en-US")} units were in more than one sales file for the same orders, and count once.`);
     if (s.flat) {
       const cheaper = s.flat.fee < s.perPoundTotal ? "less than" : s.flat.fee > s.perPoundTotal ? "more than" : "the same as";
       out.push(`  Or a flat ${money(s.flat.fee)}: ${num(s.flat.tons, 3)} ${s.flat.tonUnit === "metric" ? "metric" : "short"} tons falls in the ${s.flat.tier.minTons} to ${s.flat.tier.maxTons} ton tier. That's ${cheaper} per-pound.`);
@@ -97,6 +104,10 @@ function summarise(est: Estimate, prev?: { created_at: Date; as_of: string; tota
       out.push(`  Not in the figure yet (${s.gaps.length}):`);
       out.push(...s.gaps.map((g) => `    ${g}`));
     }
+    if (s.possibleDuplicates.length) {
+      out.push(`  Maybe counted twice (${s.possibleDuplicates.length}). Settle each with npm run match:`);
+      out.push(...s.possibleDuplicates.map((d) => `    ${d}`));
+    }
     out.push("");
   }
   out.push("This is our estimate from the brand's sales and its suppliers' specs. CAA's invoice is the amount due.");
@@ -105,27 +116,31 @@ function summarise(est: Estimate, prev?: { created_at: Date; as_of: string; tota
 }
 
 function csv(est: Estimate): string {
-  const rows: (string | number | null)[][] = [[
-    "State", "SKU", "Product", "Units shipped to the state", "Order lines", "Component", "Component id", "Supplier",
+  const header = [
+    "State", "SKU", "Product", "Units shipped to the state", "Order lines", "Counted from", "Units also in another file (not counted again)",
+    "Component", "Component id", "Supplier",
     "Spec sent by", "Components per SKU", "Components shipped", "Grams each", "Pounds",
     "CAA code (California)", "CAA category", "Why this category", "Rate ($/lb)",
     "Weight fee ($)", "California plastic fees ($)", "California per-component fee ($)", "Fee ($)",
-    "Rate source", "Not in the figure because",
-  ]];
-  for (const w of est.waitingOn) rows.push(["All", ...Array(21).fill(null), `Still waiting on specs from ${w}`]);
+    "Rate source", "Not in the figure because", "Check",
+  ];
+  const rows: (string | number | null)[][] = [header];
+  const note = (state: string, gap: string | null, check: string | null) => rows.push([state, ...Array(header.length - 3).fill(null), gap, check]);
+  for (const w of est.waitingOn) note("All", `Still waiting on specs from ${w}`, null);
+  for (const n of est.salesNotes) note("All", null, n);
   for (const s of est.states) {
     for (const l of s.lines) {
       rows.push([
-        STATE_NAMES[s.state], l.sku, l.product, l.unitsSold, l.orderLines, l.component, l.componentId, l.supplier,
+        STATE_NAMES[s.state], l.sku, l.product, l.unitsSold, l.orderLines, l.unitsBySource, l.unitsCountedOnce,
+        l.component, l.componentId, l.supplier,
         l.specFrom, l.unitsPerSku, l.componentsShipped, l.gramsEach, l.pounds,
         l.category, l.categoryName, l.categoryWhy, l.perLb,
         l.weightFee, s.state === "CA" ? l.plasticFee : null, s.state === "CA" ? l.componentFee : null, l.fee,
-        l.rateSource, l.gap,
+        l.rateSource, l.gap, null,
       ]);
     }
-    for (const g of s.skuGaps) {
-      rows.push([STATE_NAMES[s.state], ...Array(21).fill(null), g]);
-    }
+    for (const g of s.skuGaps) note(STATE_NAMES[s.state], g, null);
+    for (const d of s.possibleDuplicates) note(STATE_NAMES[s.state], null, `Maybe counted twice: ${d}`);
   }
   return toCsv(rows);
 }

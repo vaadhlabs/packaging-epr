@@ -12,6 +12,8 @@ import { placeComponent } from "./categories.ts";
 import { estimateState, rateInForce, type PackedComponent, type Rate, type SoldSku, type StateEstimate, type Tier } from "./calc.ts";
 import { STATE_NAMES, STATES, type State } from "./rate-data.ts";
 import type { Format, Material } from "../shared/spec-options.ts";
+import { countOnce, orderName, type CountResult, type StoredLine } from "../sales/count-once.ts";
+import { SOURCE_NAMES, type SalesSource } from "../sales/common.ts";
 
 type Db = pg.Pool | pg.PoolClient;
 
@@ -22,7 +24,9 @@ export interface Estimate {
   asOf: string;
   /** Spec requests still open: whatever those suppliers make is missing from every state. */
   waitingOn: string[];
-  states: (StateEstimate & { ratesYear: number | null; ratesNote: string | null; sourceNotes: string[] })[];
+  /** What counting across files found that a person should check, for every state. */
+  salesNotes: string[];
+  states: (StateEstimate & { ratesYear: number | null; ratesNote: string | null; sourceNotes: string[]; possibleDuplicates: string[] })[];
 }
 
 /** The data year of the next 31 May report: last year until 31 May, this year after. */
@@ -35,6 +39,9 @@ export function nextReportDataYear(today: Date): number {
 export async function buildEstimate(db: Db, brand: { id: string; name: string }, dataYear: number, asOf: string): Promise<Estimate> {
   const programYear = dataYear + 2;
   const packaging = await packagingFor(db, brand.id);
+  const counted = await countedSales(db, brand.id);
+  const skuNames = new Map((await db.query("select code, name from skus where brand_id = $1", [brand.id])).rows.map((r) => [r.code, r.name]));
+  const inYear = (d: string) => d.startsWith(`${dataYear}-`);
   const states: Estimate["states"] = [];
 
   for (const state of STATES) {
@@ -46,7 +53,7 @@ export async function buildEstimate(db: Db, brand: { id: string; name: string },
     const ratesYear = yr.rows[0].y;
     const rates = ratesYear === null ? new Map<string, Rate>() : await ratesFor(db, state, ratesYear, asOf);
     const tiers = ratesYear === null ? [] : await tiersFor(db, state, ratesYear, asOf);
-    const sold = await soldIn(db, brand.id, state, dataYear);
+    const sold = soldIn(counted, skuNames, state, inYear);
     const placed = new Map<string, PackedComponent[]>();
     for (const [sku, comps] of packaging) {
       placed.set(sku, comps.map((c) => ({ ...c, placement: c.overrides.get(state) ?? placeComponent(state, c.material as Material, c.format as Format, c.facts) })));
@@ -61,7 +68,10 @@ export async function buildEstimate(db: Db, brand: { id: string; name: string },
     const sourceNotes = ratesYear === null ? [] : (await db.query(
       "select note from fee_sources where state = $1 and program_year = $2 and note is not null", [state, ratesYear],
     )).rows.map((r) => r.note as string);
-    states.push({ ...est, ratesYear, ratesNote, sourceNotes });
+    const possibleDuplicates = counted.possible
+      .filter((p) => p.state === state && inYear(p.orderedOn))
+      .map((p) => `${orderName(p.a)} and ${orderName(p.b)}: ${p.units.toLocaleString("en-US")} units of ${p.sku} each, ${p.daysApart === 0 ? "the same day" : p.daysApart === 1 ? "a day apart" : `${p.daysApart} days apart`}, and nothing links them. Both count until you say whether they're one order.`);
+    states.push({ ...est, ratesYear, ratesNote, sourceNotes, possibleDuplicates });
   }
   const open = await db.query(
     `select s.name, r.items, floor(extract(epoch from now() - r.sent_at) / 86400)::int as days
@@ -70,7 +80,7 @@ export async function buildEstimate(db: Db, brand: { id: string; name: string },
     [brand.id],
   );
   const waitingOn = open.rows.map((r) => `${r.name}: ${(r.items as string[]).join("; ")} (asked ${r.days === 1 ? "1 day" : `${r.days} days`} ago)`);
-  return { brand: brand.name, dataYear, programYear, asOf, waitingOn, states };
+  return { brand: brand.name, dataYear, programYear, asOf, waitingOn, salesNotes: counted.notes, states };
 }
 
 async function ratesFor(db: Db, state: State, year: number, asOf: string): Promise<Map<string, Rate>> {
@@ -109,15 +119,40 @@ async function tiersFor(db: Db, state: State, year: number, asOf: string): Promi
   }));
 }
 
-async function soldIn(db: Db, brandId: string, state: State, year: number): Promise<SoldSku[]> {
-  const r = await db.query(
-    `select sl.sku_code, k.name, sum(sl.quantity)::int as units, count(*)::int as lines
-       from sales_lines sl left join skus k on k.brand_id = sl.brand_id and k.code = sl.sku_code
-      where sl.brand_id = $1 and sl.ship_state = $2 and sl.ordered_on >= make_date($3, 1, 1) and sl.ordered_on < make_date($3 + 1, 1, 1) -- copy-ok: SQL, never shown to anyone
-      group by sl.sku_code, k.name order by sl.sku_code`,
-    [brandId, state, year],
+/** Every order line the brand has, counted once across sources (count-once.ts). */
+async function countedSales(db: Db, brandId: string): Promise<CountResult> {
+  const lines = await db.query(
+    `select source, order_ref, sku_code, ship_state, quantity, ordered_on, linked_source, linked_ref
+       from sales_lines where brand_id = $1 and ship_country = 'US'`,
+    [brandId],
   );
-  return r.rows.map((row) => ({ sku: row.sku_code, name: row.name, units: row.units, orderLines: row.lines }));
+  const decisions = await db.query("select * from order_matches where brand_id = $1", [brandId]);
+  return countOnce(
+    lines.rows.map((r): StoredLine => ({
+      source: r.source, ref: r.order_ref, sku: r.sku_code, state: r.ship_state, quantity: r.quantity, orderedOn: r.ordered_on,
+      linkedTo: r.linked_source ? { source: r.linked_source, ref: r.linked_ref } : null,
+    })),
+    decisions.rows.map((d) => ({
+      a: { source: d.source_a, ref: d.ref_a }, b: { source: d.source_b, ref: d.ref_b }, same: d.same, by: d.decided_by, reason: d.reason,
+    })),
+  );
+}
+
+function soldIn(counted: CountResult, names: Map<string, string>, state: State, inYear: (d: string) => boolean): SoldSku[] {
+  const bySku = new Map<string, { units: number; lines: number; countedOnce: number; from: Map<SalesSource, number> }>();
+  for (const s of counted.sales) {
+    if (s.state !== state || !inYear(s.orderedOn)) continue;
+    const t = bySku.get(s.sku) ?? { units: 0, lines: 0, countedOnce: 0, from: new Map() };
+    t.units += s.units;
+    t.lines += 1;
+    t.countedOnce += s.alsoIn.reduce((n, a) => n + a.units, 0);
+    t.from.set(s.countedFrom, (t.from.get(s.countedFrom) ?? 0) + s.units);
+    bySku.set(s.sku, t);
+  }
+  return [...bySku].sort(([a], [b]) => a.localeCompare(b)).map(([sku, t]) => ({
+    sku, name: names.get(sku) ?? null, units: t.units, orderLines: t.lines, countedOnce: t.countedOnce,
+    sources: [...t.from].map(([src, u]) => `${SOURCE_NAMES[src]} ${u.toLocaleString("en-US")}`).join("; "),
+  }));
 }
 
 type Packed = Omit<PackedComponent, "placement"> & {

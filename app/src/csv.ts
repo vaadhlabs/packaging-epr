@@ -1,6 +1,7 @@
-// Minimal CSV in and out, enough for SKU lists from Shopify and our own
+// Minimal CSV in and out, enough for SKU lists, sales exports and our own
 // exports. Quotes fields that need it; reads quoted fields with commas,
-// doubled quotes and line breaks.
+// doubled quotes and line breaks. Amazon's reports are tab-separated, so the
+// reader takes the separator too.
 
 export function toCsv(rows: (string | number | null | undefined)[][]): string {
   const cell = (v: string | number | null | undefined) => {
@@ -10,7 +11,7 @@ export function toCsv(rows: (string | number | null | undefined)[][]): string {
   return rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
 }
 
-export function parseCsv(text: string): string[][] {
+export function parseCsv(text: string, sep = ",", quotes = true): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -21,8 +22,8 @@ export function parseCsv(text: string): string[][] {
       if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
       else if (c === '"') quoted = false;
       else field += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ",") { row.push(field); field = ""; }
+    } else if (c === '"' && quotes) quoted = true;
+    else if (c === sep) { row.push(field); field = ""; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && text[i + 1] === "\n") i++;
       row.push(field); rows.push(row); row = []; field = "";
