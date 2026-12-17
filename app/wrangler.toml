@@ -1,0 +1,5 @@
+# Cloudflare Pages project for the static checker. Only dist-checker/ is
+# uploaded; see scripts/deploy-checker.sh.
+name = "packaging-law-checker"
+pages_build_output_dir = "./dist-checker"
+compatibility_date = "2026-12-17"

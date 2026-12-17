@@ -8,6 +8,9 @@ import { check, RULES, type Answer, type Source, type StateCode, type StateResul
 const STATES: StateCode[] = ["CA", "CO", "OR"];
 const contact = import.meta.env.VITE_CONTACT_EMAIL as string | undefined;
 const booking = import.meta.env.VITE_BOOKING_URL as string | undefined;
+// The offer is off on the hosted page until counsel has read it; the deploy
+// script builds with VITE_SHOW_OFFER=0 unless told otherwise.
+const showOffer = import.meta.env.VITE_SHOW_OFFER !== "0";
 
 // The test quotes two prices, to half the leads each. The link in each email
 // says which one that lead sees: ?price=1500 or ?price=3000. Any other value,
@@ -101,7 +104,7 @@ function App() {
           {results.map((r) => (
             <StateSection key={r.state} result={r} answers={answers} setAnswer={(k, v) => setAnswers({ ...answers, [k]: v })} />
           ))}
-          {results.some((r) => r.outcome === "applies") && <Offer />}
+          {showOffer && results.some((r) => r.outcome === "applies") && <Offer />}
         </>
       )}
 
