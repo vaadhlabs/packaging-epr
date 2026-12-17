@@ -19,7 +19,7 @@ Then open:
 
 If port 3000 is taken, run `WEB_PORT=3080 docker compose up --build` and use that port instead.
 
-The first start creates the database and adds one made-up brand, Quill Creek Provisions, with four SKUs, four suppliers and four spec requests. Ridgeline Glass has answered. Coastal Closures is the open request linked above. Brightprint Labels was asked 25 days ago and hasn't answered, so the worker flags it overdue in its log. Restarting never re-seeds: anything you enter stays until you run `docker compose down -v`, which wipes the database.
+The first start creates the database, loads CAA's 2027 fee rates and adds one made-up brand, Quill Creek Provisions, with four SKUs, five suppliers, five spec requests and a year of Shopify orders. Ridgeline Glass and Pinecrest Paperboard have answered. Coastal Closures is the open request linked above. Brightprint Labels was asked 25 days ago and hasn't answered, so the worker flags it overdue in its log. Restarting never re-seeds: anything you enter stays until you run `docker compose down -v`, which wipes the database.
 
 ## Adding a brand that signs up
 
@@ -68,6 +68,51 @@ docker compose exec -T web npm run -s export -- --brand "Larch Hill Apothecary" 
 
 The worker checks every ten minutes and logs any request open for more than 21 days, since the test counts specs returned within three weeks. Watch it with `docker compose logs -f worker`.
 
+## Working out what a brand owes
+
+The fee in each state is units shipped there, times the weight of each packaging component, times CAA's rate for that component's category. Three steps get a brand there.
+
+First, import its Shopify orders. In Shopify admin, export orders as CSV, then:
+
+```bash
+docker compose exec -T web npm run sales -- --brand "Larch Hill Apothecary" --file - < orders_export.csv
+```
+
+An order line counts once, by order number, SKU and ship-to state, so importing an overlapping export again adds nothing. If an order's quantity has changed since the first import, the command keeps the first figure and lists the order so you can check it. Cancelled orders, orders shipped abroad, local pickups and items with no SKU are left out and counted.
+
+Second, place each component in CAA's categories. The rules work from the spec form's material and kind of item, but CAA also splits by size and, for some plastics, colour, which the form doesn't ask. Look at a component to see where it lands in each state and what's missing:
+
+```bash
+docker compose exec web npm run component -- --component ba390f8a
+```
+
+Then answer for it. Small format means two or more sides measure 2 inches or less. The answers describe the item, so they serve every brand using the spec:
+
+```bash
+docker compose exec web npm run component -- --component ba390f8a --small no --clear yes --by "Raj"
+```
+
+Where the rules can't decide (polystyrene, laminates, most paper in California), pick the category yourself, with a reason someone checking the filing would follow. `--clear-category` undoes a pick.
+
+```bash
+docker compose exec web npm run component -- --component ba390f8a --state CA --category PF12N --by "Raj" --reason "Uncoated label stock, mixed paper"
+```
+
+Third, run the estimate:
+
+```bash
+docker compose exec web npm run -s fees -- --brand "Larch Hill Apothecary"
+docker compose exec -T web npm run -s fees -- --brand "Larch Hill Apothecary" --csv > larch-hill-fees.csv
+```
+
+It covers the sales on the next 31 May report (2026 sales, until 31 May 2027) unless you give `--year`. For Oregon and Colorado it also shows the optional flat fee for producers supplying 10 tons or less, and which is lower. Anything it couldn't price is listed rather than counted as zero: SKUs with no packaging linked, SKUs the brand hasn't listed, components still waiting for an answer, and suppliers who haven't sent specs yet. The CSV has a line per state, SKU and component, with the order count, who sent the spec, the category and why, and the CAA document and page the rate came from. Each run is saved, and the summary says what the last one came to.
+
+Two things to say whenever you show a brand a figure. CAA's 21 October 2026 webinar says 2026 sales set the **2028** fees, and CAA hasn't published 2028 rates, so the estimate uses 2027's and says so. And California's 2027 rates are still preliminary until the state approves CAA's plan.
+
+## Keeping the fee rates honest
+
+The rates live in `app/src/fees/rate-data.ts`, one row per CAA category with the document and page it came from, and each document has the date it was read. They load on every start. When CAA publishes or revises a schedule, add a new source and new rows with the date they took effect. Don't edit the old rows: the loader closes them, so an estimate can be rerun with `--as-of` to show what it said before. The category rules live in `app/src/fees/categories.ts`, and a test checks that every category they can pick has a rate.
+
 ## What's in here
 
 `checker/` is the obligation checker on its own: state rules as data, each with its source and the day it was last read, and a `check()` function with no dependencies. It's MIT-licensed so it can be published as open source. Its tests run with `npm test` (Node 22.6 or later).
@@ -94,4 +139,4 @@ The rules live in `checker/src/rules.ts`. When you change one, re-read the sourc
 
 ## Not here yet, on purpose
 
-No sign-in, billing, filing or fee calculation. The plan for the test says not to build the platform, and none of that matters unless the test passes on 15 February 2027. Apart from the static checker, nothing is deployed, and there is no pipeline.
+No sign-in, billing, audit trail, alerts or filing. Fee estimates come from Shopify orders only; Amazon and wholesale imports come next, along with the rule that keeps an order from counting twice when it appears in more than one source. Reports still go to CAA by hand through its portal. Apart from the static checker, nothing is deployed, and there is no pipeline.

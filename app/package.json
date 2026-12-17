@@ -17,7 +17,11 @@
     "brand": "node src/cli/brand.ts",
     "specs": "node src/cli/specs.ts",
     "link": "node src/cli/link.ts",
-    "export": "node src/cli/export.ts"
+    "export": "node src/cli/export.ts",
+    "rates": "node src/fees/load-rates.ts",
+    "sales": "node src/cli/sales.ts",
+    "component": "node src/cli/component.ts",
+    "fees": "node src/cli/fees.ts"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",

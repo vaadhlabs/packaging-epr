@@ -21,6 +21,7 @@ COPY app/package.json app/
 RUN npm ci --omit=dev && npm cache clean --force
 COPY app/src app/src
 COPY app/migrations app/migrations
+COPY app/sample app/sample
 COPY --from=build /repo/app/dist app/dist
 WORKDIR /repo/app
 USER node

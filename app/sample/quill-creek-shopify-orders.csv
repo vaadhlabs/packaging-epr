@@ -1,0 +1,533 @@
+Name,Email,Financial Status,Paid at,Fulfillment Status,Fulfilled at,Currency,Subtotal,Shipping,Taxes,Total,Created at,Lineitem quantity,Lineitem name,Lineitem price,Lineitem sku,Lineitem requires shipping,Billing Name,Shipping Name,Shipping City,Shipping Zip,Shipping Province,Shipping Country,Cancelled at,Id,Source
+#1001,orders1001@buyers.example,paid,2026-06-17 18:55:06 -0800,fulfilled,,USD,2880.00,0.00,0.00,2880.00,2026-06-17 18:55:06 -0800,240,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Bayside Market,Bayside Market,Sacramento,95814,CA,US,,5300000001,shopify_draft_order
+#1002,orders1002@buyers.example,paid,2026-10-20 14:50:36 -0800,fulfilled,,USD,2880.00,0.00,0.00,2880.00,2026-10-20 14:50:36 -0800,240,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Bayside Market,Bayside Market,Sacramento,95814,CA,US,,5300000002,shopify_draft_order
+#1003,orders1003@buyers.example,paid,2026-12-25 20:49:37 -0800,fulfilled,,USD,8640.00,0.00,0.00,8640.00,2026-12-25 20:49:37 -0800,720,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Bayside Market,Bayside Market,San Diego,92101,CA,US,,5300000003,shopify_draft_order
+#1004,orders1004@buyers.example,paid,2026-04-01 09:07:18 -0800,fulfilled,,USD,5760.00,0.00,0.00,5760.00,2026-04-01 09:07:18 -0800,480,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Bayside Market,Bayside Market,Sacramento,95814,CA,US,,5300000004,shopify_draft_order
+#1005,orders1005@buyers.example,paid,2026-08-01 15:43:20 -0800,fulfilled,,USD,2880.00,0.00,0.00,2880.00,2026-08-01 15:43:20 -0800,240,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Bayside Market,Bayside Market,Sacramento,95814,CA,US,,5300000005,shopify_draft_order
+#1006,orders1006@buyers.example,paid,2026-07-09 13:51:24 -0800,fulfilled,,USD,2880.00,0.00,0.00,2880.00,2026-07-09 13:51:24 -0800,240,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Bayside Market,Bayside Market,San Diego,92101,CA,US,,5300000006,shopify_draft_order
+#1007,orders1007@buyers.example,paid,2026-09-21 19:21:05 -0800,fulfilled,,USD,8640.00,0.00,0.00,8640.00,2026-09-21 19:21:05 -0800,720,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Bayside Market,Bayside Market,Oakland,94607,CA,US,,5300000007,shopify_draft_order
+#1008,orders1008@buyers.example,paid,2026-09-10 15:09:56 -0800,fulfilled,,USD,8640.00,0.00,0.00,8640.00,2026-09-10 15:09:56 -0800,720,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Bayside Market,Bayside Market,San Diego,92101,CA,US,,5300000008,shopify_draft_order
+#1009,orders1009@buyers.example,paid,2026-12-23 12:01:54 -0800,fulfilled,,USD,8640.00,0.00,0.00,8640.00,2026-12-23 12:01:54 -0800,720,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Bayside Market,Bayside Market,Sacramento,95814,CA,US,,5300000009,shopify_draft_order
+#1010,orders1010@buyers.example,paid,2026-06-12 14:05:25 -0800,fulfilled,,USD,8640.00,0.00,0.00,8640.00,2026-06-12 14:05:25 -0800,720,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Bayside Market,Bayside Market,San Diego,92101,CA,US,,5300000010,shopify_draft_order
+#1011,orders1011@buyers.example,paid,2026-09-16 14:32:51 -0800,fulfilled,,USD,8640.00,0.00,0.00,8640.00,2026-09-16 14:32:51 -0800,720,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Bayside Market,Bayside Market,Oakland,94607,CA,US,,5300000011,shopify_draft_order
+#1012,orders1012@buyers.example,paid,2026-08-13 12:54:26 -0800,fulfilled,,USD,6840.00,0.00,0.00,6840.00,2026-08-13 12:54:26 -0800,720,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Bayside Market,Bayside Market,Sacramento,95814,CA,US,,5300000012,shopify_draft_order
+#1013,orders1013@buyers.example,paid,2026-08-17 20:01:36 -0800,fulfilled,,USD,6840.00,0.00,0.00,6840.00,2026-08-17 20:01:36 -0800,720,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Bayside Market,Bayside Market,Sacramento,95814,CA,US,,5300000013,shopify_draft_order
+#1014,orders1014@buyers.example,paid,2026-03-27 19:33:56 -0800,fulfilled,,USD,2280.00,0.00,0.00,2280.00,2026-03-27 19:33:56 -0800,240,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Bayside Market,Bayside Market,Oakland,94607,CA,US,,5300000014,shopify_draft_order
+#1015,orders1015@buyers.example,paid,2026-02-23 14:30:09 -0800,fulfilled,,USD,6840.00,0.00,0.00,6840.00,2026-02-23 14:30:09 -0800,720,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Bayside Market,Bayside Market,Sacramento,95814,CA,US,,5300000015,shopify_draft_order
+#1016,orders1016@buyers.example,paid,2026-04-28 18:44:29 -0800,fulfilled,,USD,4560.00,0.00,0.00,4560.00,2026-04-28 18:44:29 -0800,480,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Bayside Market,Bayside Market,Oakland,94607,CA,US,,5300000016,shopify_draft_order
+#1017,orders1017@buyers.example,paid,2026-08-23 12:35:25 -0800,fulfilled,,USD,6840.00,0.00,0.00,6840.00,2026-08-23 12:35:25 -0800,720,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Bayside Market,Bayside Market,Sacramento,95814,CA,US,,5300000017,shopify_draft_order
+#1018,orders1018@buyers.example,paid,2026-05-18 16:44:30 -0800,fulfilled,,USD,6840.00,0.00,0.00,6840.00,2026-05-18 16:44:30 -0800,720,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Bayside Market,Bayside Market,Sacramento,95814,CA,US,,5300000018,shopify_draft_order
+#1019,orders1019@buyers.example,paid,2026-07-07 12:00:02 -0800,fulfilled,,USD,2280.00,0.00,0.00,2280.00,2026-07-07 12:00:02 -0800,240,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Bayside Market,Bayside Market,San Diego,92101,CA,US,,5300000019,shopify_draft_order
+#1020,orders1020@buyers.example,paid,2026-11-20 20:33:59 -0800,fulfilled,,USD,1920.00,0.00,0.00,1920.00,2026-11-20 20:33:59 -0800,240,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Bayside Market,Bayside Market,San Diego,92101,CA,US,,5300000020,shopify_draft_order
+#1021,orders1021@buyers.example,paid,2026-06-07 19:31:29 -0800,fulfilled,,USD,3840.00,0.00,0.00,3840.00,2026-06-07 19:31:29 -0800,480,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Bayside Market,Bayside Market,San Diego,92101,CA,US,,5300000021,shopify_draft_order
+#1022,orders1022@buyers.example,paid,2026-08-26 16:42:58 -0800,fulfilled,,USD,5760.00,0.00,0.00,5760.00,2026-08-26 16:42:58 -0800,720,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Bayside Market,Bayside Market,San Diego,92101,CA,US,,5300000022,shopify_draft_order
+#1023,orders1023@buyers.example,paid,2026-05-11 20:06:28 -0800,fulfilled,,USD,1920.00,0.00,0.00,1920.00,2026-05-11 20:06:28 -0800,240,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Bayside Market,Bayside Market,San Diego,92101,CA,US,,5300000023,shopify_draft_order
+#1024,orders1024@buyers.example,paid,2026-12-26 12:28:59 -0800,fulfilled,,USD,5760.00,0.00,0.00,5760.00,2026-12-26 12:28:59 -0800,720,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Bayside Market,Bayside Market,Sacramento,95814,CA,US,,5300000024,shopify_draft_order
+#1025,orders1025@buyers.example,paid,2026-07-27 15:04:41 -0800,fulfilled,,USD,1920.00,0.00,0.00,1920.00,2026-07-27 15:04:41 -0800,240,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Bayside Market,Bayside Market,Sacramento,95814,CA,US,,5300000025,shopify_draft_order
+#1026,orders1026@buyers.example,paid,2026-08-12 11:47:54 -0800,fulfilled,,USD,1920.00,0.00,0.00,1920.00,2026-08-12 11:47:54 -0800,240,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Bayside Market,Bayside Market,Oakland,94607,CA,US,,5300000026,shopify_draft_order
+#1027,orders1027@buyers.example,paid,2026-03-15 09:00:28 -0800,fulfilled,,USD,8160.00,0.00,0.00,8160.00,2026-03-15 09:00:28 -0800,240,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Bayside Market,Bayside Market,Oakland,94607,CA,US,,5300000027,shopify_draft_order
+#1028,orders1028@buyers.example,paid,2026-09-27 17:50:12 -0800,fulfilled,,USD,8640.00,0.00,0.00,8640.00,2026-09-27 17:50:12 -0800,720,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Front Range Grocers,Front Range Grocers,Denver,80202,CO,US,,5300000028,shopify_draft_order
+#1029,orders1029@buyers.example,paid,2026-02-20 20:34:17 -0800,fulfilled,,USD,2880.00,0.00,0.00,2880.00,2026-02-20 20:34:17 -0800,240,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Front Range Grocers,Front Range Grocers,Denver,80202,CO,US,,5300000029,shopify_draft_order
+#1030,orders1030@buyers.example,paid,2026-11-12 08:20:42 -0800,fulfilled,,USD,8640.00,0.00,0.00,8640.00,2026-11-12 08:20:42 -0800,720,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Front Range Grocers,Front Range Grocers,Denver,80202,CO,US,,5300000030,shopify_draft_order
+#1031,orders1031@buyers.example,paid,2026-10-25 19:46:08 -0800,fulfilled,,USD,5760.00,0.00,0.00,5760.00,2026-10-25 19:46:08 -0800,480,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Front Range Grocers,Front Range Grocers,Boulder,80302,CO,US,,5300000031,shopify_draft_order
+#1032,orders1032@buyers.example,paid,2026-04-16 17:56:44 -0800,fulfilled,,USD,6840.00,0.00,0.00,6840.00,2026-04-16 17:56:44 -0800,720,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Front Range Grocers,Front Range Grocers,Denver,80202,CO,US,,5300000032,shopify_draft_order
+#1033,orders1033@buyers.example,paid,2026-05-03 18:10:59 -0800,fulfilled,,USD,6840.00,0.00,0.00,6840.00,2026-05-03 18:10:59 -0800,720,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Front Range Grocers,Front Range Grocers,Boulder,80302,CO,US,,5300000033,shopify_draft_order
+#1034,orders1034@buyers.example,paid,2026-10-10 14:51:09 -0800,fulfilled,,USD,2280.00,0.00,0.00,2280.00,2026-10-10 14:51:09 -0800,240,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Front Range Grocers,Front Range Grocers,Boulder,80302,CO,US,,5300000034,shopify_draft_order
+#1035,orders1035@buyers.example,paid,2026-04-13 09:24:56 -0800,fulfilled,,USD,8640.00,0.00,0.00,8640.00,2026-04-13 09:24:56 -0800,720,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000035,shopify_draft_order
+#1036,orders1036@buyers.example,paid,2026-01-27 18:22:59 -0800,fulfilled,,USD,2880.00,0.00,0.00,2880.00,2026-01-27 18:22:59 -0800,240,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Willamette Co-op,Willamette Co-op,Eugene,97401,OR,US,,5300000036,shopify_draft_order
+#1037,orders1037@buyers.example,paid,2026-01-17 13:43:19 -0800,fulfilled,,USD,2880.00,0.00,0.00,2880.00,2026-01-17 13:43:19 -0800,240,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Willamette Co-op,Willamette Co-op,Eugene,97401,OR,US,,5300000037,shopify_draft_order
+#1038,orders1038@buyers.example,paid,2026-06-04 15:36:39 -0800,fulfilled,,USD,5760.00,0.00,0.00,5760.00,2026-06-04 15:36:39 -0800,480,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Willamette Co-op,Willamette Co-op,Eugene,97401,OR,US,,5300000038,shopify_draft_order
+#1039,orders1039@buyers.example,paid,2026-03-19 14:39:21 -0800,fulfilled,,USD,2880.00,0.00,0.00,2880.00,2026-03-19 14:39:21 -0800,240,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000039,shopify_draft_order
+#1040,orders1040@buyers.example,paid,2026-10-08 16:25:02 -0800,fulfilled,,USD,5760.00,0.00,0.00,5760.00,2026-10-08 16:25:02 -0800,480,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000040,shopify_draft_order
+#1041,orders1041@buyers.example,paid,2026-11-06 18:34:59 -0800,fulfilled,,USD,2880.00,0.00,0.00,2880.00,2026-11-06 18:34:59 -0800,240,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000041,shopify_draft_order
+#1042,orders1042@buyers.example,paid,2026-08-28 15:45:43 -0800,fulfilled,,USD,2880.00,0.00,0.00,2880.00,2026-08-28 15:45:43 -0800,240,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000042,shopify_draft_order
+#1043,orders1043@buyers.example,paid,2026-03-21 20:56:33 -0800,fulfilled,,USD,2880.00,0.00,0.00,2880.00,2026-03-21 20:56:33 -0800,240,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000043,shopify_draft_order
+#1044,orders1044@buyers.example,paid,2026-03-22 14:17:27 -0800,fulfilled,,USD,2880.00,0.00,0.00,2880.00,2026-03-22 14:17:27 -0800,240,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000044,shopify_draft_order
+#1045,orders1045@buyers.example,paid,2026-07-28 14:19:11 -0800,fulfilled,,USD,8640.00,0.00,0.00,8640.00,2026-07-28 14:19:11 -0800,720,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000045,shopify_draft_order
+#1046,orders1046@buyers.example,paid,2026-03-09 15:49:52 -0800,fulfilled,,USD,2880.00,0.00,0.00,2880.00,2026-03-09 15:49:52 -0800,240,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Willamette Co-op,Willamette Co-op,Eugene,97401,OR,US,,5300000046,shopify_draft_order
+#1047,orders1047@buyers.example,paid,2026-05-15 13:33:30 -0800,fulfilled,,USD,4560.00,0.00,0.00,4560.00,2026-05-15 13:33:30 -0800,480,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000047,shopify_draft_order
+#1048,orders1048@buyers.example,paid,2026-02-17 09:54:13 -0800,fulfilled,,USD,4560.00,0.00,0.00,4560.00,2026-02-17 09:54:13 -0800,480,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Willamette Co-op,Willamette Co-op,Eugene,97401,OR,US,,5300000048,shopify_draft_order
+#1049,orders1049@buyers.example,paid,2026-01-03 18:21:26 -0800,fulfilled,,USD,2280.00,0.00,0.00,2280.00,2026-01-03 18:21:26 -0800,240,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Willamette Co-op,Willamette Co-op,Eugene,97401,OR,US,,5300000049,shopify_draft_order
+#1050,orders1050@buyers.example,paid,2026-11-06 13:54:10 -0800,fulfilled,,USD,6840.00,0.00,0.00,6840.00,2026-11-06 13:54:10 -0800,720,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000050,shopify_draft_order
+#1051,orders1051@buyers.example,paid,2026-09-22 09:39:45 -0800,fulfilled,,USD,4560.00,0.00,0.00,4560.00,2026-09-22 09:39:45 -0800,480,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000051,shopify_draft_order
+#1052,orders1052@buyers.example,paid,2026-09-25 17:18:36 -0800,fulfilled,,USD,4560.00,0.00,0.00,4560.00,2026-09-25 17:18:36 -0800,480,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000052,shopify_draft_order
+#1053,orders1053@buyers.example,paid,2026-11-18 09:50:16 -0800,fulfilled,,USD,16320.00,0.00,0.00,16320.00,2026-11-18 09:50:16 -0800,480,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000053,shopify_draft_order
+#1054,orders1054@buyers.example,paid,2026-02-22 19:51:11 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-02-22 19:51:11 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Cal Moss,Cal Moss,Oakland,94607,CA,US,,5300000054,web
+#1055,orders1055@buyers.example,paid,2026-10-27 13:10:16 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-10-27 13:10:16 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Oakland,94607,CA,US,,5300000055,web
+#1056,orders1056@buyers.example,paid,2026-07-01 11:01:19 -0800,fulfilled,,USD,58.00,6.00,0.00,64.00,2026-07-01 11:01:19 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Oakland,94607,CA,US,,5300000056,web
+#1056,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1057,orders1057@buyers.example,paid,2026-10-28 20:29:38 -0800,fulfilled,,USD,36.00,6.00,0.00,42.00,2026-10-28 20:29:38 -0800,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,San Diego,92101,CA,US,,5300000057,web
+#1058,orders1058@buyers.example,paid,2026-10-07 14:43:56 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-10-07 14:43:56 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,Sacramento,95814,CA,US,,5300000058,web
+#1059,orders1059@buyers.example,paid,2026-11-09 13:03:47 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2026-11-09 13:03:47 -0800,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,San Diego,92101,CA,US,,5300000059,web
+#1060,orders1060@buyers.example,paid,2026-07-11 16:21:12 -0800,fulfilled,,USD,29.50,6.00,0.00,35.50,2026-07-11 16:21:12 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Sacramento,95814,CA,US,,5300000060,web
+#1060,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1060,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1061,orders1061@buyers.example,paid,2026-10-04 10:33:22 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-10-04 10:33:22 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Oakland,94607,CA,US,,5300000061,web
+#1062,orders1062@buyers.example,paid,2026-06-14 11:49:26 -0800,fulfilled,,USD,45.50,6.00,0.00,51.50,2026-06-14 11:49:26 -0800,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,San Diego,92101,CA,US,,5300000062,web
+#1062,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1063,orders1063@buyers.example,paid,2026-09-01 18:35:25 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-09-01 18:35:25 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Eli Shaw,Eli Shaw,Sacramento,95814,CA,US,,5300000063,web
+#1064,orders1064@buyers.example,paid,2026-05-18 12:20:08 -0800,fulfilled,,USD,21.50,6.00,0.00,27.50,2026-05-18 12:20:08 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,San Diego,92101,CA,US,,5300000064,web
+#1064,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1065,orders1065@buyers.example,paid,2026-01-21 13:40:33 -0800,fulfilled,,USD,28.50,6.00,0.00,34.50,2026-01-21 13:40:33 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Cal Moss,Cal Moss,Sacramento,95814,CA,US,,5300000065,web
+#1066,orders1066@buyers.example,paid,2026-08-02 10:59:47 -0800,fulfilled,,USD,20.00,6.00,0.00,26.00,2026-08-02 10:59:47 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Oakland,94607,CA,US,,5300000066,web
+#1066,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1067,orders1067@buyers.example,paid,2026-06-15 16:51:30 -0800,fulfilled,,USD,29.50,6.00,0.00,35.50,2026-06-15 16:51:30 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Sacramento,95814,CA,US,,5300000067,web
+#1067,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1067,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1068,orders1068@buyers.example,paid,2026-08-01 19:26:50 -0800,fulfilled,,USD,31.00,6.00,0.00,37.00,2026-08-01 19:26:50 -0800,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Eli Shaw,Eli Shaw,San Diego,92101,CA,US,,5300000068,web
+#1068,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1069,orders1069@buyers.example,paid,2026-05-12 10:45:47 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-05-12 10:45:47 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Cal Moss,Cal Moss,Sacramento,95814,CA,US,,5300000069,web
+#1070,orders1070@buyers.example,paid,2026-04-28 12:36:02 -0800,fulfilled,,USD,36.00,6.00,0.00,42.00,2026-04-28 12:36:02 -0800,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Sacramento,95814,CA,US,,5300000070,web
+#1071,orders1071@buyers.example,paid,2026-03-24 16:16:19 -0800,fulfilled,,USD,122.00,6.00,0.00,128.00,2026-03-24 16:16:19 -0800,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Cal Moss,Cal Moss,San Diego,92101,CA,US,,5300000071,web
+#1071,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1071,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1072,orders1072@buyers.example,paid,2026-05-10 13:08:24 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-05-10 13:08:24 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Cal Moss,Cal Moss,Sacramento,95814,CA,US,,5300000072,web
+#1073,orders1073@buyers.example,paid,2026-11-16 20:49:57 -0800,fulfilled,,USD,36.00,6.00,0.00,42.00,2026-11-16 20:49:57 -0800,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,San Diego,92101,CA,US,,5300000073,web
+#1074,orders1074@buyers.example,paid,2026-06-18 08:56:07 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-06-18 08:56:07 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ben Ito,Ben Ito,Oakland,94607,CA,US,,5300000074,web
+#1075,orders1075@buyers.example,paid,2026-06-10 10:38:39 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-06-10 10:38:39 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,Oakland,94607,CA,US,,5300000075,web
+#1076,orders1076@buyers.example,paid,2026-06-16 14:16:39 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-06-16 14:16:39 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,Ana Ruiz,Oakland,94607,CA,US,,5300000076,web
+#1077,orders1077@buyers.example,paid,2026-02-18 13:43:52 -0800,fulfilled,,USD,43.00,6.00,0.00,49.00,2026-02-18 13:43:52 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ben Ito,Ben Ito,Sacramento,95814,CA,US,,5300000077,web
+#1077,,,,,,,,,,,,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1078,orders1078@buyers.example,paid,2026-05-25 10:20:27 -0800,fulfilled,,USD,66.00,6.00,0.00,72.00,2026-05-25 10:20:27 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ben Ito,Ben Ito,Sacramento,95814,CA,US,,5300000078,web
+#1078,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1078,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1079,orders1079@buyers.example,paid,2026-06-06 11:55:44 -0800,fulfilled,,USD,84.00,6.00,0.00,90.00,2026-06-06 11:55:44 -0800,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Oakland,94607,CA,US,,5300000079,web
+#1079,,,,,,,,,,,,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1080,orders1080@buyers.example,paid,2026-04-05 18:47:08 -0800,fulfilled,,USD,43.00,6.00,0.00,49.00,2026-04-05 18:47:08 -0800,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,San Diego,92101,CA,US,,5300000080,web
+#1080,,,,,,,,,,,,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1081,orders1081@buyers.example,paid,2026-05-05 11:21:09 -0800,fulfilled,,USD,41.50,6.00,0.00,47.50,2026-05-05 11:21:09 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Sacramento,95814,CA,US,,5300000081,web
+#1081,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1081,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1082,orders1082@buyers.example,paid,2026-10-15 14:01:35 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-10-15 14:01:35 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Sacramento,95814,CA,US,,5300000082,web
+#1083,orders1083@buyers.example,paid,2026-11-28 16:13:27 -0800,fulfilled,,USD,53.00,6.00,0.00,59.00,2026-11-28 16:13:27 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Eli Shaw,Eli Shaw,Sacramento,95814,CA,US,,5300000083,web
+#1083,,,,,,,,,,,,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1084,orders1084@buyers.example,paid,2026-01-09 10:21:37 -0800,fulfilled,,USD,28.00,6.00,0.00,34.00,2026-01-09 10:21:37 -0800,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Sacramento,95814,CA,US,,5300000084,web
+#1084,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1085,orders1085@buyers.example,paid,2026-11-04 13:01:49 -0800,fulfilled,,USD,51.50,6.00,0.00,57.50,2026-11-04 13:01:49 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Cal Moss,Cal Moss,Sacramento,95814,CA,US,,5300000085,web
+#1085,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1085,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1086,orders1086@buyers.example,paid,2026-05-20 09:35:44 -0800,fulfilled,,USD,102.00,6.00,0.00,108.00,2026-05-20 09:35:44 -0800,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Cal Moss,Cal Moss,Sacramento,95814,CA,US,,5300000086,web
+#1087,orders1087@buyers.example,paid,2026-03-11 11:38:43 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-03-11 11:38:43 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Oakland,94607,CA,US,,5300000087,web
+#1088,orders1088@buyers.example,paid,2026-10-14 18:37:35 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-10-14 18:37:35 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,Sacramento,95814,CA,US,,5300000088,web
+#1089,orders1089@buyers.example,paid,2026-05-14 16:46:32 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-05-14 16:46:32 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ben Ito,Ben Ito,Oakland,94607,CA,US,,5300000089,web
+#1090,orders1090@buyers.example,paid,2026-06-12 15:16:31 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-06-12 15:16:31 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Eli Shaw,Eli Shaw,San Diego,92101,CA,US,,5300000090,web
+#1091,orders1091@buyers.example,paid,2026-01-16 20:29:12 -0800,fulfilled,,USD,28.00,6.00,0.00,34.00,2026-01-16 20:29:12 -0800,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,San Diego,92101,CA,US,,5300000091,web
+#1091,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1092,orders1092@buyers.example,paid,2026-04-19 09:46:46 -0800,fulfilled,,USD,50.00,6.00,0.00,56.00,2026-04-19 09:46:46 -0800,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Oakland,94607,CA,US,,5300000092,web
+#1092,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1093,orders1093@buyers.example,paid,2026-09-20 13:42:21 -0800,fulfilled,,USD,58.00,6.00,0.00,64.00,2026-09-20 13:42:21 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,San Diego,92101,CA,US,,5300000093,web
+#1093,,,,,,,,,,,,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1094,orders1094@buyers.example,paid,2026-05-28 14:40:06 -0800,fulfilled,,USD,40.50,6.00,0.00,46.50,2026-05-28 14:40:06 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Eli Shaw,Eli Shaw,Sacramento,95814,CA,US,,5300000094,web
+#1094,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1095,orders1095@buyers.example,paid,2026-04-07 16:08:32 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2026-04-07 16:08:32 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,San Diego,92101,CA,US,,5300000095,web
+#1096,orders1096@buyers.example,paid,2026-03-18 13:41:25 -0800,fulfilled,,USD,16.00,6.00,0.00,22.00,2026-03-18 13:41:25 -0800,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Sacramento,95814,CA,US,,5300000096,web
+#1097,orders1097@buyers.example,paid,2026-09-23 10:51:52 -0800,fulfilled,,USD,28.50,6.00,0.00,34.50,2026-09-23 10:51:52 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ben Ito,Ben Ito,Oakland,94607,CA,US,,5300000097,web
+#1098,orders1098@buyers.example,paid,2026-05-27 12:34:44 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-05-27 12:34:44 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ben Ito,Ben Ito,Oakland,94607,CA,US,,5300000098,web
+#1099,orders1099@buyers.example,paid,2026-12-02 14:41:39 -0800,fulfilled,,USD,43.50,6.00,0.00,49.50,2026-12-02 14:41:39 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ben Ito,Ben Ito,Oakland,94607,CA,US,,5300000099,web
+#1099,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1100,orders1100@buyers.example,paid,2026-02-15 10:57:20 -0800,fulfilled,,USD,147.50,6.00,0.00,153.50,2026-02-15 10:57:20 -0800,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Sacramento,95814,CA,US,,5300000100,web
+#1100,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1100,,,,,,,,,,,,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1101,orders1101@buyers.example,paid,2026-01-02 17:54:45 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2026-01-02 17:54:45 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Oakland,94607,CA,US,,5300000101,web
+#1102,orders1102@buyers.example,paid,2026-04-28 18:27:12 -0800,fulfilled,,USD,44.00,6.00,0.00,50.00,2026-04-28 18:27:12 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Oakland,94607,CA,US,,5300000102,web
+#1102,,,,,,,,,,,,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1103,orders1103@buyers.example,paid,2026-11-16 10:34:55 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-11-16 10:34:55 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Cal Moss,Cal Moss,Oakland,94607,CA,US,,5300000103,web
+#1104,orders1104@buyers.example,paid,2026-09-20 11:47:12 -0800,fulfilled,,USD,59.50,6.00,0.00,65.50,2026-09-20 11:47:12 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ana Ruiz,Ana Ruiz,San Diego,92101,CA,US,,5300000104,web
+#1104,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1104,,,,,,,,,,,,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1105,orders1105@buyers.example,paid,2026-12-22 09:11:13 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-12-22 09:11:13 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ben Ito,Ben Ito,Sacramento,95814,CA,US,,5300000105,web
+#1106,orders1106@buyers.example,paid,2026-05-24 08:30:33 -0800,fulfilled,,USD,74.50,6.00,0.00,80.50,2026-05-24 08:30:33 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,San Diego,92101,CA,US,,5300000106,web
+#1106,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1106,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1107,orders1107@buyers.example,paid,2026-09-08 14:38:40 -0800,fulfilled,,USD,51.50,6.00,0.00,57.50,2026-09-08 14:38:40 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,San Diego,92101,CA,US,,5300000107,web
+#1107,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1107,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1108,orders1108@buyers.example,paid,2026-11-03 13:34:52 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-11-03 13:34:52 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,San Diego,92101,CA,US,,5300000108,web
+#1109,orders1109@buyers.example,paid,2026-01-03 09:33:59 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-01-03 09:33:59 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ana Ruiz,Ana Ruiz,Sacramento,95814,CA,US,,5300000109,web
+#1110,orders1110@buyers.example,paid,2026-01-05 08:06:25 -0800,fulfilled,,USD,79.00,6.00,0.00,85.00,2026-01-05 08:06:25 -0800,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ben Ito,Ben Ito,San Diego,92101,CA,US,,5300000110,web
+#1110,,,,,,,,,,,,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1110,,,,,,,,,,,,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1111,orders1111@buyers.example,paid,2026-05-01 20:38:33 -0800,fulfilled,,USD,28.50,6.00,0.00,34.50,2026-05-01 20:38:33 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,Ana Ruiz,Oakland,94607,CA,US,,5300000111,web
+#1112,orders1112@buyers.example,paid,2026-05-16 19:57:29 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-05-16 19:57:29 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Oakland,94607,CA,US,,5300000112,web
+#1113,orders1113@buyers.example,paid,2026-09-28 08:31:15 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-09-28 08:31:15 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,San Diego,92101,CA,US,,5300000113,web
+#1114,orders1114@buyers.example,paid,2026-02-19 14:30:33 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-02-19 14:30:33 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Eli Shaw,Eli Shaw,San Diego,92101,CA,US,,5300000114,web
+#1115,orders1115@buyers.example,paid,2026-07-24 15:50:08 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-07-24 15:50:08 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Eli Shaw,Eli Shaw,Oakland,94607,CA,US,,5300000115,web
+#1116,orders1116@buyers.example,paid,2026-07-28 08:22:38 -0800,fulfilled,,USD,17.50,6.00,0.00,23.50,2026-07-28 08:22:38 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Eli Shaw,Eli Shaw,Sacramento,95814,CA,US,,5300000116,web
+#1116,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1117,orders1117@buyers.example,paid,2026-06-26 09:35:10 -0800,fulfilled,,USD,36.00,6.00,0.00,42.00,2026-06-26 09:35:10 -0800,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Oakland,94607,CA,US,,5300000117,web
+#1118,orders1118@buyers.example,paid,2026-04-07 20:51:10 -0800,fulfilled,,USD,100.00,6.00,0.00,106.00,2026-04-07 20:51:10 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Cal Moss,Cal Moss,Oakland,94607,CA,US,,5300000118,web
+#1118,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1118,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1119,orders1119@buyers.example,paid,2026-01-07 09:57:28 -0800,fulfilled,,USD,20.00,6.00,0.00,26.00,2026-01-07 09:57:28 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,Sacramento,95814,CA,US,,5300000119,web
+#1119,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1120,orders1120@buyers.example,paid,2026-09-21 18:41:30 -0800,fulfilled,,USD,16.00,6.00,0.00,22.00,2026-09-21 18:41:30 -0800,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ben Ito,Ben Ito,Oakland,94607,CA,US,,5300000120,web
+#1121,orders1121@buyers.example,paid,2026-03-21 11:00:18 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-03-21 11:00:18 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Oakland,94607,CA,US,,5300000121,web
+#1122,orders1122@buyers.example,paid,2026-02-23 10:35:40 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-02-23 10:35:40 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Eli Shaw,Eli Shaw,Sacramento,95814,CA,US,,5300000122,web
+#1123,orders1123@buyers.example,paid,2026-09-12 14:29:05 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-09-12 14:29:05 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Eli Shaw,Eli Shaw,Oakland,94607,CA,US,,5300000123,web
+#1124,orders1124@buyers.example,paid,2026-07-13 15:43:39 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-07-13 15:43:39 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Sacramento,95814,CA,US,,5300000124,web
+#1125,orders1125@buyers.example,paid,2026-03-18 20:21:25 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-03-18 20:21:25 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Eli Shaw,Eli Shaw,Oakland,94607,CA,US,,5300000125,web
+#1126,orders1126@buyers.example,paid,2026-06-03 17:55:33 -0800,fulfilled,,USD,43.50,6.00,0.00,49.50,2026-06-03 17:55:33 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ben Ito,Ben Ito,Sacramento,95814,CA,US,,5300000126,web
+#1126,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1127,orders1127@buyers.example,paid,2026-11-26 15:35:07 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-11-26 15:35:07 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ben Ito,Ben Ito,San Diego,92101,CA,US,,5300000127,web
+#1128,orders1128@buyers.example,paid,2026-02-23 18:36:21 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2026-02-23 18:36:21 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,San Diego,92101,CA,US,,5300000128,web
+#1129,orders1129@buyers.example,paid,2026-11-09 14:56:15 -0800,fulfilled,,USD,44.00,6.00,0.00,50.00,2026-11-09 14:56:15 -0800,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Oakland,94607,CA,US,,5300000129,web
+#1129,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1130,orders1130@buyers.example,paid,2026-01-11 19:29:37 -0800,fulfilled,,USD,62.50,6.00,0.00,68.50,2026-01-11 19:29:37 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ben Ito,Ben Ito,Sacramento,95814,CA,US,,5300000130,web
+#1130,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1131,orders1131@buyers.example,paid,2026-03-20 09:04:08 -0800,fulfilled,,USD,19.00,6.00,0.00,25.00,2026-03-20 09:04:08 -0800,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Sacramento,95814,CA,US,,5300000131,web
+#1132,orders1132@buyers.example,paid,2026-07-09 17:18:09 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-07-09 17:18:09 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Oakland,94607,CA,US,,5300000132,web
+#1133,orders1133@buyers.example,paid,2026-08-26 12:28:49 -0800,fulfilled,,USD,55.50,6.00,0.00,61.50,2026-08-26 12:28:49 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Oakland,94607,CA,US,,5300000133,web
+#1133,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1133,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1134,orders1134@buyers.example,paid,2026-05-28 09:39:35 -0800,fulfilled,,USD,111.00,6.00,0.00,117.00,2026-05-28 09:39:35 -0800,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ben Ito,Ben Ito,San Diego,92101,CA,US,,5300000134,web
+#1134,,,,,,,,,,,,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1134,,,,,,,,,,,,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1135,orders1135@buyers.example,paid,2026-12-10 11:55:44 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-12-10 11:55:44 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Sacramento,95814,CA,US,,5300000135,web
+#1136,orders1136@buyers.example,paid,2026-03-20 14:13:39 -0800,fulfilled,,USD,33.50,6.00,0.00,39.50,2026-03-20 14:13:39 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Eli Shaw,Eli Shaw,San Diego,92101,CA,US,,5300000136,web
+#1136,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1137,orders1137@buyers.example,paid,2026-08-08 12:02:47 -0800,fulfilled,,USD,42.00,6.00,0.00,48.00,2026-08-08 12:02:47 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Eli Shaw,Eli Shaw,Oakland,94607,CA,US,,5300000137,web
+#1137,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1138,orders1138@buyers.example,paid,2026-07-22 15:24:40 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-07-22 15:24:40 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ben Ito,Ben Ito,Sacramento,95814,CA,US,,5300000138,web
+#1139,orders1139@buyers.example,paid,2026-06-18 11:44:40 -0800,fulfilled,,USD,64.50,6.00,0.00,70.50,2026-06-18 11:44:40 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,San Diego,92101,CA,US,,5300000139,web
+#1139,,,,,,,,,,,,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1139,,,,,,,,,,,,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1140,orders1140@buyers.example,paid,2026-04-01 14:24:39 -0800,fulfilled,,USD,44.50,6.00,0.00,50.50,2026-04-01 14:24:39 -0800,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,San Diego,92101,CA,US,,5300000140,web
+#1140,,,,,,,,,,,,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1141,orders1141@buyers.example,paid,2026-06-28 09:15:13 -0800,fulfilled,,USD,44.50,6.00,0.00,50.50,2026-06-28 09:15:13 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,Ana Ruiz,Sacramento,95814,CA,US,,5300000141,web
+#1141,,,,,,,,,,,,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1142,orders1142@buyers.example,paid,2026-07-16 16:12:23 -0800,fulfilled,,USD,102.00,6.00,0.00,108.00,2026-07-16 16:12:23 -0800,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,Oakland,94607,CA,US,,5300000142,web
+#1143,orders1143@buyers.example,paid,2026-02-07 15:38:22 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-02-07 15:38:22 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,San Diego,92101,CA,US,,5300000143,web
+#1144,orders1144@buyers.example,paid,2026-06-10 09:48:21 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-06-10 09:48:21 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ana Ruiz,Ana Ruiz,Denver,80202,CO,US,,5300000144,web
+#1145,orders1145@buyers.example,paid,2026-02-21 20:35:55 -0800,fulfilled,,USD,68.00,6.00,0.00,74.00,2026-02-21 20:35:55 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ben Ito,Ben Ito,Denver,80202,CO,US,,5300000145,web
+#1146,orders1146@buyers.example,paid,2026-04-05 09:58:35 -0800,fulfilled,,USD,54.00,6.00,0.00,60.00,2026-04-05 09:58:35 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Boulder,80302,CO,US,,5300000146,web
+#1146,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1146,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1147,orders1147@buyers.example,paid,2026-08-16 15:22:47 -0800,fulfilled,,USD,51.00,6.00,0.00,57.00,2026-08-16 15:22:47 -0800,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Denver,80202,CO,US,,5300000147,web
+#1147,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1147,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1148,orders1148@buyers.example,paid,2026-03-14 19:34:33 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2026-03-14 19:34:33 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Denver,80202,CO,US,,5300000148,web
+#1149,orders1149@buyers.example,paid,2026-06-06 17:38:50 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-06-06 17:38:50 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ben Ito,Ben Ito,Denver,80202,CO,US,,5300000149,web
+#1150,orders1150@buyers.example,paid,2026-06-25 18:05:36 -0800,fulfilled,,USD,17.50,6.00,0.00,23.50,2026-06-25 18:05:36 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Denver,80202,CO,US,,5300000150,web
+#1150,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1151,orders1151@buyers.example,paid,2026-05-08 14:16:02 -0800,fulfilled,,USD,52.50,6.00,0.00,58.50,2026-05-08 14:16:02 -0800,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,Denver,80202,CO,US,,5300000151,web
+#1151,,,,,,,,,,,,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1152,orders1152@buyers.example,paid,2026-04-23 13:52:33 -0800,fulfilled,,USD,77.50,6.00,0.00,83.50,2026-04-23 13:52:33 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ben Ito,Ben Ito,Boulder,80302,CO,US,,5300000152,web
+#1152,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1153,orders1153@buyers.example,paid,2026-04-01 17:21:44 -0800,fulfilled,,USD,36.50,6.00,0.00,42.50,2026-04-01 17:21:44 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,Denver,80202,CO,US,,5300000153,web
+#1153,,,,,,,,,,,,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1154,orders1154@buyers.example,paid,2026-11-14 14:43:06 -0800,fulfilled,,USD,28.00,6.00,0.00,34.00,2026-11-14 14:43:06 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Boulder,80302,CO,US,,5300000154,web
+#1154,,,,,,,,,,,,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1155,orders1155@buyers.example,paid,2026-06-19 08:48:22 -0800,fulfilled,,USD,92.00,6.00,0.00,98.00,2026-06-19 08:48:22 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Cal Moss,Cal Moss,Boulder,80302,CO,US,,5300000155,web
+#1155,,,,,,,,,,,,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1156,orders1156@buyers.example,paid,2026-08-02 16:34:50 -0800,fulfilled,,USD,85.50,6.00,0.00,91.50,2026-08-02 16:34:50 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Denver,80202,CO,US,,5300000156,web
+#1156,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1156,,,,,,,,,,,,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1157,orders1157@buyers.example,paid,2026-07-09 19:16:00 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-07-09 19:16:00 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Boulder,80302,CO,US,,5300000157,web
+#1158,orders1158@buyers.example,paid,2026-02-08 19:23:59 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-02-08 19:23:59 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,Ana Ruiz,Denver,80202,CO,US,,5300000158,web
+#1159,orders1159@buyers.example,paid,2026-07-08 09:50:50 -0800,fulfilled,,USD,54.00,6.00,0.00,60.00,2026-07-08 09:50:50 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Denver,80202,CO,US,,5300000159,web
+#1159,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1159,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1160,orders1160@buyers.example,paid,2026-03-15 14:59:23 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-03-15 14:59:23 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Cal Moss,Cal Moss,Denver,80202,CO,US,,5300000160,web
+#1161,orders1161@buyers.example,paid,2026-11-18 14:45:03 -0800,fulfilled,,USD,55.50,6.00,0.00,61.50,2026-11-18 14:45:03 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Eli Shaw,Eli Shaw,Denver,80202,CO,US,,5300000161,web
+#1161,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1161,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1162,orders1162@buyers.example,paid,2026-07-27 18:40:09 -0800,fulfilled,,USD,102.00,6.00,0.00,108.00,2026-07-27 18:40:09 -0800,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,Boulder,80302,CO,US,,5300000162,web
+#1163,orders1163@buyers.example,paid,2026-03-14 19:29:33 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-03-14 19:29:33 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Denver,80202,CO,US,,5300000163,web
+#1164,orders1164@buyers.example,paid,2026-03-25 09:12:29 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-03-25 09:12:29 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,Ana Ruiz,Boulder,80302,CO,US,,5300000164,web
+#1165,orders1165@buyers.example,paid,2026-10-22 16:14:12 -0800,fulfilled,,USD,29.50,6.00,0.00,35.50,2026-10-22 16:14:12 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Denver,80202,CO,US,,5300000165,web
+#1165,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1165,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1166,orders1166@buyers.example,paid,2026-09-04 15:35:22 -0800,fulfilled,,USD,44.00,6.00,0.00,50.00,2026-09-04 15:35:22 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ben Ito,Ben Ito,Denver,80202,CO,US,,5300000166,web
+#1166,,,,,,,,,,,,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1167,orders1167@buyers.example,paid,2026-04-18 14:16:37 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-04-18 14:16:37 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,Ana Ruiz,Boulder,80302,CO,US,,5300000167,web
+#1168,orders1168@buyers.example,paid,2026-02-21 12:51:51 -0800,fulfilled,,USD,88.00,6.00,0.00,94.00,2026-02-21 12:51:51 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,Denver,80202,CO,US,,5300000168,web
+#1168,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1168,,,,,,,,,,,,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1169,orders1169@buyers.example,paid,2026-12-09 12:09:17 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-12-09 12:09:17 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ana Ruiz,Ana Ruiz,Boulder,80302,CO,US,,5300000169,web
+#1170,orders1170@buyers.example,paid,2026-05-22 15:20:18 -0800,fulfilled,,USD,54.00,6.00,0.00,60.00,2026-05-22 15:20:18 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ana Ruiz,Ana Ruiz,Boulder,80302,CO,US,,5300000170,web
+#1170,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1170,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1171,orders1171@buyers.example,paid,2026-05-25 11:41:12 -0800,fulfilled,,USD,17.50,6.00,0.00,23.50,2026-05-25 11:41:12 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,Ana Ruiz,Boulder,80302,CO,US,,5300000171,web
+#1171,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1172,orders1172@buyers.example,paid,2026-04-01 12:31:33 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-04-01 12:31:33 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Boulder,80302,CO,US,,5300000172,web
+#1173,orders1173@buyers.example,paid,2026-12-16 08:40:41 -0800,fulfilled,,USD,78.00,6.00,0.00,84.00,2026-12-16 08:40:41 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Boulder,80302,CO,US,,5300000173,web
+#1173,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1173,,,,,,,,,,,,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1174,orders1174@buyers.example,paid,2026-09-21 16:55:48 -0800,fulfilled,,USD,36.00,6.00,0.00,42.00,2026-09-21 16:55:48 -0800,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Boulder,80302,CO,US,,5300000174,web
+#1174,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1175,orders1175@buyers.example,paid,2026-08-22 08:30:09 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2026-08-22 08:30:09 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Denver,80202,CO,US,,5300000175,web
+#1176,orders1176@buyers.example,paid,2026-04-14 12:13:29 -0800,fulfilled,,USD,55.50,6.00,0.00,61.50,2026-04-14 12:13:29 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ben Ito,Ben Ito,Denver,80202,CO,US,,5300000176,web
+#1176,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1176,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1177,orders1177@buyers.example,paid,2026-12-17 10:25:57 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-12-17 10:25:57 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Boulder,80302,CO,US,,5300000177,web
+#1178,orders1178@buyers.example,paid,2026-05-06 12:27:52 -0800,fulfilled,,USD,28.50,6.00,0.00,34.50,2026-05-06 12:27:52 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Boulder,80302,CO,US,,5300000178,web
+#1179,orders1179@buyers.example,paid,2026-04-20 20:20:45 -0800,fulfilled,,USD,100.00,6.00,0.00,106.00,2026-04-20 20:20:45 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Cal Moss,Cal Moss,Boulder,80302,CO,US,,5300000179,web
+#1179,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1179,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1180,orders1180@buyers.example,paid,2026-02-28 10:05:29 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2026-02-28 10:05:29 -0800,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Denver,80202,CO,US,,5300000180,web
+#1181,orders1181@buyers.example,paid,2026-05-20 15:02:17 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-05-20 15:02:17 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Boulder,80302,CO,US,,5300000181,web
+#1182,orders1182@buyers.example,paid,2026-08-11 16:32:27 -0800,fulfilled,,USD,20.00,6.00,0.00,26.00,2026-08-11 16:32:27 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Denver,80202,CO,US,,5300000182,web
+#1182,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1183,orders1183@buyers.example,paid,2026-02-23 10:15:20 -0800,fulfilled,,USD,46.00,6.00,0.00,52.00,2026-02-23 10:15:20 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Eli Shaw,Eli Shaw,Denver,80202,CO,US,,5300000183,web
+#1183,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1184,orders1184@buyers.example,paid,2026-01-22 17:59:17 -0800,fulfilled,,USD,62.50,6.00,0.00,68.50,2026-01-22 17:59:17 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ben Ito,Ben Ito,Eugene,97401,OR,US,,5300000184,web
+#1184,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1185,orders1185@buyers.example,paid,2026-05-13 14:05:39 -0800,fulfilled,,USD,45.50,6.00,0.00,51.50,2026-05-13 14:05:39 -0800,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ben Ito,Ben Ito,Portland,97205,OR,US,,5300000185,web
+#1185,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1185,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1186,orders1186@buyers.example,paid,2026-01-03 19:02:40 -0800,fulfilled,,USD,58.00,6.00,0.00,64.00,2026-01-03 19:02:40 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ana Ruiz,Ana Ruiz,Portland,97205,OR,US,,5300000186,web
+#1186,,,,,,,,,,,,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1187,orders1187@buyers.example,paid,2026-01-25 09:28:49 -0800,fulfilled,,USD,33.50,6.00,0.00,39.50,2026-01-25 09:28:49 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Eli Shaw,Eli Shaw,Portland,97205,OR,US,,5300000187,web
+#1187,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1188,orders1188@buyers.example,paid,2026-03-16 08:23:28 -0800,fulfilled,,USD,28.50,6.00,0.00,34.50,2026-03-16 08:23:28 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ben Ito,Ben Ito,Portland,97205,OR,US,,5300000188,web
+#1189,orders1189@buyers.example,paid,2026-05-17 19:33:44 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-05-17 19:33:44 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000189,web
+#1190,orders1190@buyers.example,paid,2026-02-04 11:22:05 -0800,fulfilled,,USD,68.00,6.00,0.00,74.00,2026-02-04 11:22:05 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000190,web
+#1191,orders1191@buyers.example,paid,2026-01-08 08:54:19 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-01-08 08:54:19 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Portland,97205,OR,US,,5300000191,web
+#1192,orders1192@buyers.example,paid,2026-01-10 11:48:28 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-01-10 11:48:28 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Portland,97205,OR,US,,5300000192,web
+#1193,orders1193@buyers.example,paid,2026-02-11 17:15:58 -0800,fulfilled,,USD,68.00,6.00,0.00,74.00,2026-02-11 17:15:58 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ben Ito,Ben Ito,Eugene,97401,OR,US,,5300000193,web
+#1194,orders1194@buyers.example,paid,2026-07-15 19:05:50 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-07-15 19:05:50 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Portland,97205,OR,US,,5300000194,web
+#1195,orders1195@buyers.example,paid,2026-01-28 17:46:11 -0800,fulfilled,,USD,68.00,6.00,0.00,74.00,2026-01-28 17:46:11 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000195,web
+#1196,orders1196@buyers.example,paid,2026-09-03 15:03:53 -0800,fulfilled,,USD,28.50,6.00,0.00,34.50,2026-09-03 15:03:53 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ben Ito,Ben Ito,Portland,97205,OR,US,,5300000196,web
+#1197,orders1197@buyers.example,paid,2026-09-14 16:55:07 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-09-14 16:55:07 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Cal Moss,Cal Moss,Portland,97205,OR,US,,5300000197,web
+#1198,orders1198@buyers.example,paid,2026-08-01 13:20:16 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-08-01 13:20:16 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000198,web
+#1199,orders1199@buyers.example,paid,2026-06-04 14:50:53 -0800,fulfilled,,USD,33.50,6.00,0.00,39.50,2026-06-04 14:50:53 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000199,web
+#1199,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1200,orders1200@buyers.example,paid,2026-08-07 19:05:08 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2026-08-07 19:05:08 -0800,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,Eugene,97401,OR,US,,5300000200,web
+#1201,orders1201@buyers.example,paid,2026-05-08 20:09:33 -0800,fulfilled,,USD,31.00,6.00,0.00,37.00,2026-05-08 20:09:33 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000201,web
+#1201,,,,,,,,,,,,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1202,orders1202@buyers.example,paid,2026-03-01 10:40:09 -0800,fulfilled,,USD,36.00,6.00,0.00,42.00,2026-03-01 10:40:09 -0800,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Portland,97205,OR,US,,5300000202,web
+#1203,orders1203@buyers.example,paid,2026-07-06 19:01:50 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-07-06 19:01:50 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Portland,97205,OR,US,,5300000203,web
+#1204,orders1204@buyers.example,paid,2026-09-17 12:07:20 -0800,fulfilled,,USD,21.50,6.00,0.00,27.50,2026-09-17 12:07:20 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Eugene,97401,OR,US,,5300000204,web
+#1204,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1205,orders1205@buyers.example,paid,2026-01-27 11:47:40 -0800,fulfilled,,USD,102.00,6.00,0.00,108.00,2026-01-27 11:47:40 -0800,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ben Ito,Ben Ito,Portland,97205,OR,US,,5300000205,web
+#1206,orders1206@buyers.example,paid,2026-07-19 19:12:41 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-07-19 19:12:41 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000206,web
+#1207,orders1207@buyers.example,paid,2026-02-23 10:06:12 -0800,fulfilled,,USD,119.50,6.00,0.00,125.50,2026-02-23 10:06:12 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,Ana Ruiz,Eugene,97401,OR,US,,5300000207,web
+#1207,,,,,,,,,,,,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1207,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1208,orders1208@buyers.example,paid,2026-01-06 16:25:48 -0800,fulfilled,,USD,80.00,6.00,0.00,86.00,2026-01-06 16:25:48 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ben Ito,Ben Ito,Portland,97205,OR,US,,5300000208,web
+#1208,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1209,orders1209@buyers.example,paid,2026-05-25 13:02:04 -0800,fulfilled,,USD,39.00,6.00,0.00,45.00,2026-05-25 13:02:04 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Eugene,97401,OR,US,,5300000209,web
+#1209,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1209,,,,,,,,,,,,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1210,orders1210@buyers.example,paid,2026-01-24 11:56:56 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-01-24 11:56:56 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Portland,97205,OR,US,,5300000210,web
+#1211,orders1211@buyers.example,paid,2026-05-08 09:26:21 -0800,fulfilled,,USD,29.50,6.00,0.00,35.50,2026-05-08 09:26:21 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Portland,97205,OR,US,,5300000211,web
+#1211,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1211,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1212,orders1212@buyers.example,paid,2026-09-01 12:13:06 -0800,fulfilled,,USD,52.00,6.00,0.00,58.00,2026-09-01 12:13:06 -0800,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Portland,97205,OR,US,,5300000212,web
+#1212,,,,,,,,,,,,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1213,orders1213@buyers.example,paid,2026-06-01 13:53:10 -0800,fulfilled,,USD,54.00,6.00,0.00,60.00,2026-06-01 13:53:10 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Portland,97205,OR,US,,5300000213,web
+#1213,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1213,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1214,orders1214@buyers.example,paid,2026-02-09 18:16:52 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-02-09 18:16:52 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,Portland,97205,OR,US,,5300000214,web
+#1215,orders1215@buyers.example,paid,2026-02-19 10:51:13 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-02-19 10:51:13 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Eli Shaw,Eli Shaw,Portland,97205,OR,US,,5300000215,web
+#1216,orders1216@buyers.example,paid,2026-03-06 18:44:24 -0800,fulfilled,,USD,55.50,6.00,0.00,61.50,2026-03-06 18:44:24 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Portland,97205,OR,US,,5300000216,web
+#1216,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1216,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1217,orders1217@buyers.example,paid,2026-08-16 12:45:00 -0800,fulfilled,,USD,102.00,6.00,0.00,108.00,2026-08-16 12:45:00 -0800,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ana Ruiz,Ana Ruiz,Eugene,97401,OR,US,,5300000217,web
+#1218,orders1218@buyers.example,paid,2026-09-23 18:09:16 -0800,fulfilled,,USD,32.00,6.00,0.00,38.00,2026-09-23 18:09:16 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Eugene,97401,OR,US,,5300000218,web
+#1218,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1219,orders1219@buyers.example,paid,2026-05-27 17:51:57 -0800,fulfilled,,USD,68.00,6.00,0.00,74.00,2026-05-27 17:51:57 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ben Ito,Ben Ito,Portland,97205,OR,US,,5300000219,web
+#1220,orders1220@buyers.example,paid,2026-05-27 11:39:14 -0800,fulfilled,,USD,69.00,6.00,0.00,75.00,2026-05-27 11:39:14 -0800,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ana Ruiz,Ana Ruiz,Eugene,97401,OR,US,,5300000220,web
+#1220,,,,,,,,,,,,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1220,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1221,orders1221@buyers.example,paid,2026-10-13 08:36:26 -0800,fulfilled,,USD,29.50,6.00,0.00,35.50,2026-10-13 08:36:26 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000221,web
+#1221,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1221,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1222,orders1222@buyers.example,paid,2026-05-23 11:32:29 -0800,fulfilled,,USD,16.00,6.00,0.00,22.00,2026-05-23 11:32:29 -0800,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ben Ito,Ben Ito,Portland,97205,OR,US,,5300000222,web
+#1223,orders1223@buyers.example,paid,2026-08-15 17:48:59 -0800,fulfilled,,USD,102.00,6.00,0.00,108.00,2026-08-15 17:48:59 -0800,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ana Ruiz,Ana Ruiz,Portland,97205,OR,US,,5300000223,web
+#1224,orders1224@buyers.example,paid,2026-01-08 08:20:26 -0800,fulfilled,,USD,78.50,6.00,0.00,84.50,2026-01-08 08:20:26 -0800,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ben Ito,Ben Ito,Eugene,97401,OR,US,,5300000224,web
+#1224,,,,,,,,,,,,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1224,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1225,orders1225@buyers.example,paid,2026-07-22 13:24:32 -0800,fulfilled,,USD,19.00,6.00,0.00,25.00,2026-07-22 13:24:32 -0800,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Portland,97205,OR,US,,5300000225,web
+#1226,orders1226@buyers.example,paid,2026-08-18 18:56:15 -0800,fulfilled,,USD,53.50,6.00,0.00,59.50,2026-08-18 18:56:15 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ana Ruiz,Ana Ruiz,Portland,97205,OR,US,,5300000226,web
+#1226,,,,,,,,,,,,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1226,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1227,orders1227@buyers.example,paid,2026-07-19 19:58:45 -0800,fulfilled,,USD,80.50,6.00,0.00,86.50,2026-07-19 19:58:45 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ben Ito,Ben Ito,Eugene,97401,OR,US,,5300000227,web
+#1227,,,,,,,,,,,,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1227,,,,,,,,,,,,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1228,orders1228@buyers.example,paid,2026-10-26 18:01:01 -0800,fulfilled,,USD,138.00,6.00,0.00,144.00,2026-10-26 18:01:01 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000228,web
+#1228,,,,,,,,,,,,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1228,,,,,,,,,,,,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1229,orders1229@buyers.example,paid,2026-01-28 09:40:58 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-01-28 09:40:58 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,Ana Ruiz,Eugene,97401,OR,US,,5300000229,web
+#1230,orders1230@buyers.example,paid,2026-09-05 19:51:09 -0800,fulfilled,,USD,85.50,6.00,0.00,91.50,2026-09-05 19:51:09 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Portland,97205,OR,US,,5300000230,web
+#1230,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1230,,,,,,,,,,,,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1231,orders1231@buyers.example,paid,2026-08-09 12:13:10 -0800,fulfilled,,USD,32.00,6.00,0.00,38.00,2026-08-09 12:13:10 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000231,web
+#1231,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1232,orders1232@buyers.example,paid,2026-12-16 17:10:05 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2026-12-16 17:10:05 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000232,web
+#1233,orders1233@buyers.example,paid,2026-05-10 18:25:28 -0800,fulfilled,,USD,20.00,6.00,0.00,26.00,2026-05-10 18:25:28 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Eugene,97401,OR,US,,5300000233,web
+#1233,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1234,orders1234@buyers.example,paid,2026-02-18 11:10:04 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-02-18 11:10:04 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ben Ito,Ben Ito,Portland,97205,OR,US,,5300000234,web
+#1235,orders1235@buyers.example,paid,2026-09-14 15:53:05 -0800,fulfilled,,USD,68.00,6.00,0.00,74.00,2026-09-14 15:53:05 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ben Ito,Ben Ito,Portland,97205,OR,US,,5300000235,web
+#1236,orders1236@buyers.example,paid,2026-03-19 09:23:42 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-03-19 09:23:42 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000236,web
+#1237,orders1237@buyers.example,paid,2026-06-05 15:18:10 -0800,fulfilled,,USD,28.50,6.00,0.00,34.50,2026-06-05 15:18:10 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,Ana Ruiz,Portland,97205,OR,US,,5300000237,web
+#1238,orders1238@buyers.example,paid,2026-09-07 15:44:25 -0800,fulfilled,,USD,96.50,6.00,0.00,102.50,2026-09-07 15:44:25 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ana Ruiz,Ana Ruiz,Eugene,97401,OR,US,,5300000238,web
+#1238,,,,,,,,,,,,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1239,orders1239@buyers.example,paid,2026-03-14 19:16:20 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-03-14 19:16:20 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Portland,97205,OR,US,,5300000239,web
+#1240,orders1240@buyers.example,paid,2026-05-12 08:52:57 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-05-12 08:52:57 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000240,web
+#1241,orders1241@buyers.example,paid,2026-08-21 13:07:57 -0800,fulfilled,,USD,51.50,6.00,0.00,57.50,2026-08-21 13:07:57 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,Eugene,97401,OR,US,,5300000241,web
+#1241,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1241,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1242,orders1242@buyers.example,paid,2026-04-03 08:16:48 -0800,fulfilled,,USD,46.00,6.00,0.00,52.00,2026-04-03 08:16:48 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Eugene,97401,OR,US,,5300000242,web
+#1242,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1243,orders1243@buyers.example,paid,2026-09-24 13:53:41 -0800,fulfilled,,USD,19.00,6.00,0.00,25.00,2026-09-24 13:53:41 -0800,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Eli Shaw,Eli Shaw,Portland,97205,OR,US,,5300000243,web
+#1244,orders1244@buyers.example,paid,2026-12-27 12:19:24 -0800,fulfilled,,USD,70.00,6.00,0.00,76.00,2026-12-27 12:19:24 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Seattle,98101,WA,US,,5300000244,web
+#1244,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1244,,,,,,,,,,,,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1245,orders1245@buyers.example,paid,2026-06-16 17:40:40 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-06-16 17:40:40 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ben Ito,Ben Ito,Seattle,98101,WA,US,,5300000245,web
+#1246,orders1246@buyers.example,paid,2026-11-06 17:54:47 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-11-06 17:54:47 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Seattle,98101,WA,US,,5300000246,web
+#1247,orders1247@buyers.example,paid,2026-09-21 17:38:21 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-09-21 17:38:21 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Cal Moss,Cal Moss,Seattle,98101,WA,US,,5300000247,web
+#1248,orders1248@buyers.example,paid,2026-03-08 11:41:24 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-03-08 11:41:24 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ben Ito,Ben Ito,Seattle,98101,WA,US,,5300000248,web
+#1249,orders1249@buyers.example,paid,2026-03-09 12:57:46 -0800,fulfilled,,USD,45.50,6.00,0.00,51.50,2026-03-09 12:57:46 -0800,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Seattle,98101,WA,US,,5300000249,web
+#1249,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1249,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1250,orders1250@buyers.example,paid,2026-05-20 13:23:33 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2026-05-20 13:23:33 -0800,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Seattle,98101,WA,US,,5300000250,web
+#1251,orders1251@buyers.example,paid,2026-03-18 20:27:04 -0800,fulfilled,,USD,42.00,6.00,0.00,48.00,2026-03-18 20:27:04 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Cal Moss,Cal Moss,Seattle,98101,WA,US,,5300000251,web
+#1251,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1252,orders1252@buyers.example,paid,2026-04-12 08:26:37 -0800,fulfilled,,USD,89.50,6.00,0.00,95.50,2026-04-12 08:26:37 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Cal Moss,Cal Moss,Seattle,98101,WA,US,,5300000252,web
+#1252,,,,,,,,,,,,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1252,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1253,orders1253@buyers.example,paid,2026-09-22 18:13:15 -0800,fulfilled,,USD,121.00,6.00,0.00,127.00,2026-09-22 18:13:15 -0800,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Cal Moss,Cal Moss,Seattle,98101,WA,US,,5300000253,web
+#1253,,,,,,,,,,,,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1254,orders1254@buyers.example,paid,2026-02-09 15:17:29 -0800,fulfilled,,USD,102.00,6.00,0.00,108.00,2026-02-09 15:17:29 -0800,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ana Ruiz,Ana Ruiz,Seattle,98101,WA,US,,5300000254,web
+#1255,orders1255@buyers.example,paid,2026-11-19 08:19:47 -0800,fulfilled,,USD,154.50,6.00,0.00,160.50,2026-11-19 08:19:47 -0800,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Eli Shaw,Eli Shaw,Seattle,98101,WA,US,,5300000255,web
+#1255,,,,,,,,,,,,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1255,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1256,orders1256@buyers.example,paid,2026-04-21 14:39:40 -0800,fulfilled,,USD,32.00,6.00,0.00,38.00,2026-04-21 14:39:40 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Seattle,98101,WA,US,,5300000256,web
+#1256,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1257,orders1257@buyers.example,paid,2026-04-27 19:25:48 -0800,fulfilled,,USD,46.00,6.00,0.00,52.00,2026-04-27 19:25:48 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Cal Moss,Cal Moss,Seattle,98101,WA,US,,5300000257,web
+#1257,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1258,orders1258@buyers.example,paid,2026-06-13 09:58:31 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2026-06-13 09:58:31 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Seattle,98101,WA,US,,5300000258,web
+#1259,orders1259@buyers.example,paid,2026-07-10 10:57:59 -0800,fulfilled,,USD,16.00,6.00,0.00,22.00,2026-07-10 10:57:59 -0800,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ben Ito,Ben Ito,Seattle,98101,WA,US,,5300000259,web
+#1260,orders1260@buyers.example,paid,2026-05-18 18:21:52 -0800,fulfilled,,USD,28.50,6.00,0.00,34.50,2026-05-18 18:21:52 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ben Ito,Ben Ito,Seattle,98101,WA,US,,5300000260,web
+#1261,orders1261@buyers.example,paid,2026-11-15 09:53:31 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-11-15 09:53:31 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Eli Shaw,Eli Shaw,Seattle,98101,WA,US,,5300000261,web
+#1262,orders1262@buyers.example,paid,2026-07-25 17:29:34 -0800,fulfilled,,USD,154.50,6.00,0.00,160.50,2026-07-25 17:29:34 -0800,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,Seattle,98101,WA,US,,5300000262,web
+#1262,,,,,,,,,,,,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1262,,,,,,,,,,,,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1263,orders1263@buyers.example,paid,2026-07-01 20:18:41 -0800,fulfilled,,USD,27.00,6.00,0.00,33.00,2026-07-01 20:18:41 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Seattle,98101,WA,US,,5300000263,web
+#1263,,,,,,,,,,,,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1264,orders1264@buyers.example,paid,2026-01-18 13:12:04 -0800,fulfilled,,USD,68.00,6.00,0.00,74.00,2026-01-18 13:12:04 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Eli Shaw,Eli Shaw,Seattle,98101,WA,US,,5300000264,web
+#1265,orders1265@buyers.example,paid,2026-08-15 11:26:40 -0800,fulfilled,,USD,104.50,6.00,0.00,110.50,2026-08-15 11:26:40 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Eli Shaw,Eli Shaw,Seattle,98101,WA,US,,5300000265,web
+#1265,,,,,,,,,,,,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1265,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1266,orders1266@buyers.example,paid,2026-02-19 10:53:08 -0800,fulfilled,,USD,46.00,6.00,0.00,52.00,2026-02-19 10:53:08 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Seattle,98101,WA,US,,5300000266,web
+#1266,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1267,orders1267@buyers.example,paid,2026-08-11 16:02:30 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-08-11 16:02:30 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Cal Moss,Cal Moss,Seattle,98101,WA,US,,5300000267,web
+#1268,orders1268@buyers.example,paid,2026-10-03 14:37:57 -0800,fulfilled,,USD,61.00,6.00,0.00,67.00,2026-10-03 14:37:57 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ana Ruiz,Ana Ruiz,Seattle,98101,WA,US,,5300000268,web
+#1268,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1268,,,,,,,,,,,,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1269,orders1269@buyers.example,paid,2026-04-05 15:55:58 -0800,fulfilled,,USD,28.50,6.00,0.00,34.50,2026-04-05 15:55:58 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,Ana Ruiz,Seattle,98101,WA,US,,5300000269,web
+#1270,orders1270@buyers.example,paid,2026-06-28 13:36:13 -0800,fulfilled,,USD,20.00,6.00,0.00,26.00,2026-06-28 13:36:13 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ana Ruiz,Ana Ruiz,Seattle,98101,WA,US,,5300000270,web
+#1270,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1271,orders1271@buyers.example,paid,2026-08-03 11:08:14 -0800,fulfilled,,USD,101.50,6.00,0.00,107.50,2026-08-03 11:08:14 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,Seattle,98101,WA,US,,5300000271,web
+#1271,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1271,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1272,orders1272@buyers.example,paid,2026-06-05 09:14:11 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-06-05 09:14:11 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Seattle,98101,WA,US,,5300000272,web
+#1273,orders1273@buyers.example,paid,2026-10-25 10:33:10 -0800,fulfilled,,USD,29.50,6.00,0.00,35.50,2026-10-25 10:33:10 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Seattle,98101,WA,US,,5300000273,web
+#1273,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1273,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1274,orders1274@buyers.example,paid,2026-04-11 20:13:58 -0800,fulfilled,,USD,21.50,6.00,0.00,27.50,2026-04-11 20:13:58 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Eli Shaw,Eli Shaw,Brooklyn,11201,NY,US,,5300000274,web
+#1274,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1275,orders1275@buyers.example,paid,2026-06-26 20:58:18 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2026-06-26 20:58:18 -0800,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Brooklyn,11201,NY,US,,5300000275,web
+#1276,orders1276@buyers.example,paid,2026-07-13 09:08:23 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2026-07-13 09:08:23 -0800,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Brooklyn,11201,NY,US,,5300000276,web
+#1277,orders1277@buyers.example,paid,2026-11-05 09:05:52 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-11-05 09:05:52 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Brooklyn,11201,NY,US,,5300000277,web
+#1278,orders1278@buyers.example,paid,2026-12-20 15:51:04 -0800,fulfilled,,USD,70.50,6.00,0.00,76.50,2026-12-20 15:51:04 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ben Ito,Ben Ito,Brooklyn,11201,NY,US,,5300000278,web
+#1278,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1278,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1279,orders1279@buyers.example,paid,2026-09-27 19:37:19 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-09-27 19:37:19 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Brooklyn,11201,NY,US,,5300000279,web
+#1280,orders1280@buyers.example,paid,2026-01-01 09:19:52 -0800,fulfilled,,USD,48.50,6.00,0.00,54.50,2026-01-01 09:19:52 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Brooklyn,11201,NY,US,,5300000280,web
+#1280,,,,,,,,,,,,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1280,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1281,orders1281@buyers.example,paid,2026-04-28 16:33:59 -0800,fulfilled,,USD,59.50,6.00,0.00,65.50,2026-04-28 16:33:59 -0800,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,Brooklyn,11201,NY,US,,5300000281,web
+#1281,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1281,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1282,orders1282@buyers.example,paid,2026-03-13 17:51:02 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-03-13 17:51:02 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Brooklyn,11201,NY,US,,5300000282,web
+#1283,orders1283@buyers.example,paid,2026-09-26 08:50:21 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-09-26 08:50:21 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ben Ito,Ben Ito,Brooklyn,11201,NY,US,,5300000283,web
+#1284,orders1284@buyers.example,paid,2026-10-05 13:20:14 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-10-05 13:20:14 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,Brooklyn,11201,NY,US,,5300000284,web
+#1285,orders1285@buyers.example,paid,2026-05-16 18:22:05 -0800,fulfilled,,USD,42.00,6.00,0.00,48.00,2026-05-16 18:22:05 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Cal Moss,Cal Moss,Brooklyn,11201,NY,US,,5300000285,web
+#1285,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1286,orders1286@buyers.example,paid,2026-03-20 08:48:47 -0800,fulfilled,,USD,110.00,6.00,0.00,116.00,2026-03-20 08:48:47 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Brooklyn,11201,NY,US,,5300000286,web
+#1286,,,,,,,,,,,,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1287,orders1287@buyers.example,paid,2026-11-07 08:41:15 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-11-07 08:41:15 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ben Ito,Ben Ito,Brooklyn,11201,NY,US,,5300000287,web
+#1288,orders1288@buyers.example,paid,2026-08-17 13:46:48 -0800,fulfilled,,USD,45.50,6.00,0.00,51.50,2026-08-17 13:46:48 -0800,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ana Ruiz,Ana Ruiz,Brooklyn,11201,NY,US,,5300000288,web
+#1288,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1288,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1289,orders1289@buyers.example,paid,2026-07-04 11:37:51 -0800,fulfilled,,USD,19.00,6.00,0.00,25.00,2026-07-04 11:37:51 -0800,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Cal Moss,Cal Moss,Brooklyn,11201,NY,US,,5300000289,web
+#1290,orders1290@buyers.example,paid,2026-06-23 08:46:47 -0800,fulfilled,,USD,16.00,6.00,0.00,22.00,2026-06-23 08:46:47 -0800,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Brooklyn,11201,NY,US,,5300000290,web
+#1291,orders1291@buyers.example,paid,2026-07-06 11:08:26 -0800,fulfilled,,USD,64.50,6.00,0.00,70.50,2026-07-06 11:08:26 -0800,3,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Brooklyn,11201,NY,US,,5300000291,web
+#1291,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1291,,,,,,,,,,,,3,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1292,orders1292@buyers.example,paid,2026-05-08 20:00:17 -0800,fulfilled,,USD,27.00,6.00,0.00,33.00,2026-05-08 20:00:17 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,Brooklyn,11201,NY,US,,5300000292,web
+#1292,,,,,,,,,,,,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1293,orders1293@buyers.example,paid,2026-05-23 10:25:05 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-05-23 10:25:05 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Brooklyn,11201,NY,US,,5300000293,web
+#1294,orders1294@buyers.example,paid,2026-06-05 18:21:30 -0800,fulfilled,,USD,21.50,6.00,0.00,27.50,2026-06-05 18:21:30 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Brooklyn,11201,NY,US,,5300000294,web
+#1294,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1295,orders1295@buyers.example,paid,2026-06-18 16:47:22 -0800,fulfilled,,USD,59.50,6.00,0.00,65.50,2026-06-18 16:47:22 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Eli Shaw,Eli Shaw,Brooklyn,11201,NY,US,,5300000295,web
+#1295,,,,,,,,,,,,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1295,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1296,orders1296@buyers.example,paid,2026-10-20 15:02:38 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-10-20 15:02:38 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Dee Park,Dee Park,Brooklyn,11201,NY,US,,5300000296,web
+#1297,orders1297@buyers.example,paid,2026-08-11 14:03:07 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-08-11 14:03:07 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,Ana Ruiz,Brooklyn,11201,NY,US,,5300000297,web
+#1298,orders1298@buyers.example,paid,2026-10-15 14:32:37 -0800,fulfilled,,USD,59.50,6.00,0.00,65.50,2026-10-15 14:32:37 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,Brooklyn,11201,NY,US,,5300000298,web
+#1298,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1298,,,,,,,,,,,,2,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1299,orders1299@buyers.example,paid,2026-12-14 12:56:08 -0800,fulfilled,,USD,68.00,6.00,0.00,74.00,2026-12-14 12:56:08 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ben Ito,Ben Ito,Austin,78701,TX,US,,5300000299,web
+#1300,orders1300@buyers.example,paid,2026-12-19 08:11:27 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-12-19 08:11:27 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,Austin,78701,TX,US,,5300000300,web
+#1301,orders1301@buyers.example,paid,2026-05-24 09:21:18 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-05-24 09:21:18 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Cal Moss,Cal Moss,Austin,78701,TX,US,,5300000301,web
+#1302,orders1302@buyers.example,paid,2026-05-25 18:24:43 -0800,fulfilled,,USD,66.00,6.00,0.00,72.00,2026-05-25 18:24:43 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,Austin,78701,TX,US,,5300000302,web
+#1302,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1302,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1303,orders1303@buyers.example,paid,2026-05-13 09:07:53 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2026-05-13 09:07:53 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Austin,78701,TX,US,,5300000303,web
+#1304,orders1304@buyers.example,paid,2026-08-18 13:19:00 -0800,fulfilled,,USD,9.50,6.00,0.00,15.50,2026-08-18 13:19:00 -0800,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,Ana Ruiz,Austin,78701,TX,US,,5300000304,web
+#1305,orders1305@buyers.example,paid,2026-02-14 15:32:45 -0800,fulfilled,,USD,21.50,6.00,0.00,27.50,2026-02-14 15:32:45 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Austin,78701,TX,US,,5300000305,web
+#1305,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1306,orders1306@buyers.example,paid,2026-08-08 13:05:51 -0800,fulfilled,,USD,42.00,6.00,0.00,48.00,2026-08-08 13:05:51 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Austin,78701,TX,US,,5300000306,web
+#1306,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1307,orders1307@buyers.example,paid,2026-06-12 13:07:28 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-06-12 13:07:28 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,Austin,78701,TX,US,,5300000307,web
+#1308,orders1308@buyers.example,paid,2026-01-03 18:52:11 -0800,fulfilled,,USD,80.00,6.00,0.00,86.00,2026-01-03 18:52:11 -0800,2,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ana Ruiz,Ana Ruiz,Austin,78701,TX,US,,5300000308,web
+#1308,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1309,orders1309@buyers.example,paid,2026-07-15 14:39:30 -0800,fulfilled,,USD,135.50,6.00,0.00,141.50,2026-07-15 14:39:30 -0800,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Dee Park,Dee Park,Austin,78701,TX,US,,5300000309,web
+#1309,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1309,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1310,orders1310@buyers.example,paid,2026-11-16 14:17:34 -0800,fulfilled,,USD,102.00,6.00,0.00,108.00,2026-11-16 14:17:34 -0800,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ana Ruiz,Ana Ruiz,Austin,78701,TX,US,,5300000310,web
+#1311,orders1311@buyers.example,paid,2026-10-27 17:44:58 -0800,fulfilled,,USD,8.00,6.00,0.00,14.00,2026-10-27 17:44:58 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Dee Park,Dee Park,Austin,78701,TX,US,,5300000311,web
+#1312,orders1312@buyers.example,paid,2026-06-24 12:28:07 -0800,fulfilled,,USD,51.50,6.00,0.00,57.50,2026-06-24 12:28:07 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ana Ruiz,Ana Ruiz,Austin,78701,TX,US,,5300000312,web
+#1312,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1312,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1313,orders1313@buyers.example,paid,2026-07-26 08:19:13 -0800,fulfilled,,USD,45.50,6.00,0.00,51.50,2026-07-26 08:19:13 -0800,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Austin,78701,TX,US,,5300000313,web
+#1313,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1314,orders1314@buyers.example,paid,2026-02-19 15:27:15 -0800,fulfilled,,USD,29.50,6.00,0.00,35.50,2026-02-19 15:27:15 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Ana Ruiz,Ana Ruiz,Austin,78701,TX,US,,5300000314,web
+#1314,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1314,,,,,,,,,,,,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1315,orders1315@buyers.example,paid,2026-05-16 20:57:28 -0800,fulfilled,,USD,53.50,6.00,0.00,59.50,2026-05-16 20:57:28 -0800,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,Eli Shaw,Eli Shaw,Austin,78701,TX,US,,5300000315,web
+#1315,,,,,,,,,,,,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1315,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1316,orders1316@buyers.example,paid,2026-05-25 09:25:10 -0800,fulfilled,,USD,66.00,6.00,0.00,72.00,2026-05-25 09:25:10 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Austin,78701,TX,US,,5300000316,web
+#1316,,,,,,,,,,,,1,"Maple Pecan Granola, 12 oz pouch",8.00,QC-GR-12,true,,,,,,,,,
+#1316,,,,,,,,,,,,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,,,,,,,,,
+#1317,orders1317@buyers.example,paid,2026-05-19 18:28:50 -0800,fulfilled,,USD,34.00,6.00,0.00,40.00,2026-05-19 18:28:50 -0800,1,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Ana Ruiz,Ana Ruiz,Austin,78701,TX,US,,5300000317,web
+#1318,orders1318@buyers.example,paid,2026-09-24 13:47:16 -0800,fulfilled,,USD,102.00,6.00,0.00,108.00,2026-09-24 13:47:16 -0800,3,Nut Butter Trio gift box,34.00,QC-GIFT-3,true,Cal Moss,Cal Moss,Austin,78701,TX,US,,5300000318,web
+#1319,orders1319@buyers.example,refunded,2026-03-14 16:42:47 -0800,,,USD,33.50,6.00,0.00,39.50,2026-03-14 16:42:47 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ben Ito,Ben Ito,Sacramento,95814,CA,US,2026-03-15 09:12:00 -0800,5300000319,web
+#1319,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1320,orders1320@buyers.example,paid,2026-05-02 10:08:10 -0800,fulfilled,,USD,36.00,6.00,0.00,42.00,2026-05-02 10:08:10 -0800,3,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,Toronto,M5V 2T6,BC,CA,,5300000320,web
+#1321,orders1321@buyers.example,paid,2026-06-20 18:16:14 -0800,fulfilled,,USD,19.00,6.00,0.00,25.00,2026-06-20 18:16:14 -0800,2,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,Ana Ruiz,,,,,,,5300000321,web
+#1322,orders1322@buyers.example,paid,2026-07-04 17:28:27 -0800,fulfilled,,USD,17.00,6.00,0.00,23.00,2026-07-04 17:28:27 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Boulder,80302,CO,US,,5300000322,web
+#1322,,,,,,,,,,,,1,Gift card,5.00,,false,,,,,,,,,
+#1323,orders1323@buyers.example,paid,2026-08-09 12:12:18 -0800,fulfilled,,USD,120.00,0.00,0.00,120.00,2026-08-09 12:12:18 -0800,24,"Almond Butter, 2 oz sample",5.00,QC-AB-2S,true,Willamette Co-op,Willamette Co-op,Portland,97205,OR,US,,5300000323,shopify_draft_order
+#1324,orders1324@buyers.example,paid,2026-10-10 09:51:28 -0800,fulfilled,,USD,45.50,6.00,0.00,51.50,2026-10-10 09:51:28 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Oakland,94607,CA,US,,5300000324,web
+#1324,,,,,,,,,,,,1,"Peanut Butter, 16 oz jar",9.50,QC-PB-16,true,,,,,,,,,
+#1324,,,,,,,,,,,,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,,,,,,,,,
+#1325,orders1325@buyers.example,paid,2025-02-13 17:39:50 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2025-02-13 17:39:50 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ben Ito,Ben Ito,Sacramento,95814,CA,US,,5300000325,web
+#1326,orders1326@buyers.example,paid,2025-07-17 10:04:58 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2025-07-17 10:04:58 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Oakland,94607,CA,US,,5300000326,web
+#1327,orders1327@buyers.example,paid,2025-05-17 11:58:20 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2025-05-17 11:58:20 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Oakland,94607,CA,US,,5300000327,web
+#1328,orders1328@buyers.example,paid,2025-05-16 13:12:02 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2025-05-16 13:12:02 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,Sacramento,95814,CA,US,,5300000328,web
+#1329,orders1329@buyers.example,paid,2025-06-02 15:52:40 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2025-06-02 15:52:40 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Oakland,94607,CA,US,,5300000329,web
+#1330,orders1330@buyers.example,paid,2025-06-15 16:30:34 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2025-06-15 16:30:34 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,San Diego,92101,CA,US,,5300000330,web
+#1331,orders1331@buyers.example,paid,2025-01-23 16:06:02 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2025-01-23 16:06:02 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ana Ruiz,Ana Ruiz,Oakland,94607,CA,US,,5300000331,web
+#1332,orders1332@buyers.example,paid,2025-04-05 19:13:03 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2025-04-05 19:13:03 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Oakland,94607,CA,US,,5300000332,web
+#1333,orders1333@buyers.example,paid,2025-06-26 15:05:08 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2025-06-26 15:05:08 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,San Diego,92101,CA,US,,5300000333,web
+#1334,orders1334@buyers.example,paid,2025-08-25 16:45:31 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2025-08-25 16:45:31 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ben Ito,Ben Ito,San Diego,92101,CA,US,,5300000334,web
+#1335,orders1335@buyers.example,paid,2025-01-23 11:12:59 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2025-01-23 11:12:59 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Cal Moss,Cal Moss,San Diego,92101,CA,US,,5300000335,web
+#1336,orders1336@buyers.example,paid,2025-07-04 09:16:49 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2025-07-04 09:16:49 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Eli Shaw,Eli Shaw,Sacramento,95814,CA,US,,5300000336,web
+#1337,orders1337@buyers.example,paid,2025-04-07 20:54:01 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2025-04-07 20:54:01 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Dee Park,Dee Park,San Diego,92101,CA,US,,5300000337,web
+#1338,orders1338@buyers.example,paid,2025-02-06 18:03:44 -0800,fulfilled,,USD,12.00,6.00,0.00,18.00,2025-02-06 18:03:44 -0800,1,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ben Ito,Ben Ito,Oakland,94607,CA,US,,5300000338,web
+#1339,orders1339@buyers.example,paid,2025-07-14 08:41:20 -0800,fulfilled,,USD,24.00,6.00,0.00,30.00,2025-07-14 08:41:20 -0800,2,"Almond Butter, 10 oz jar",12.00,QC-AB-10,true,Ben Ito,Ben Ito,Oakland,94607,CA,US,,5300000339,web

@@ -1,19 +1,28 @@
 // Seeds one made-up brand, its suppliers and a few spec requests so the spec
-// form has something to show on a fresh install. Runs once: if the brand is
-// already there it leaves everything alone, including anything you entered.
+// form has something to show on a fresh install, then a year of sample sales
+// so the fee estimate has something to work on. Each part runs once: if the
+// brand is already there, or already has sales, that part leaves everything
+// alone, including anything you entered.
 // Don't run this on a hosted copy: the open request below has a fixed link.
+import { readFileSync } from "node:fs";
 import { pool, withTransaction } from "./db.ts";
+import { parseShopifyOrders } from "./sales/shopify.ts";
+import { importSales } from "./sales/import.ts";
 
 const BRAND = "Quill Creek Provisions";
 const SAMPLE_TOKEN = "sample-quill-creek-closures";
 
 const exists = await pool.query("select 1 from brands where name = $1", [BRAND]);
 if (exists.rowCount) {
-  console.log(`seed: ${BRAND} is already there, nothing to do`);
-  await pool.end();
-  process.exit(0);
+  console.log(`seed: ${BRAND} is already there`);
+} else {
+  await seedBrand();
+  console.log(`seed: added ${BRAND} with four suppliers and four spec requests`);
 }
+await seedFeeSample();
+await pool.end();
 
+async function seedBrand() {
 await withTransaction(async (c) => {
   const one = async (sql: string, params: unknown[]) => (await c.query(sql, params)).rows[0].id as string;
 
@@ -68,6 +77,68 @@ await withTransaction(async (c) => {
   await request(labels, "sample-quill-creek-labels", ["Front and back labels, almond butter", "Front and back labels, peanut butter"], 25, false);
   await request(pouches, "sample-quill-creek-pouch", ["12 oz stand-up pouch with zipper"], 6, false);
 });
+}
 
-console.log(`seed: added ${BRAND} with four suppliers and four spec requests`);
-await pool.end();
+// The gift box spec, the facts the fee rules need about each sample component,
+// and the brand's 2026 Shopify orders (app/sample/quill-creek-shopify-orders.csv,
+// made up, with the awkward rows a real export has: multi-line orders,
+// a cancellation, a Canadian order, local pickup, a gift card, a SKU the
+// brand hasn't listed and some 2025 orders).
+async function seedFeeSample() {
+  const brand = (await pool.query("select id from brands where name = $1", [BRAND])).rows[0];
+  if (!brand) return;
+  if ((await pool.query("select 1 from sales_imports where brand_id = $1", [brand.id])).rowCount) {
+    console.log(`seed: ${BRAND} already has sales, nothing to do`);
+    return;
+  }
+  const csv = readFileSync(new URL("../sample/quill-creek-shopify-orders.csv", import.meta.url), "utf8");
+  const result = await withTransaction(async (c) => {
+    const one = async (sql: string, params: unknown[]) => (await c.query(sql, params)).rows[0]?.id as string | undefined;
+    const component = (token: string, item: string) =>
+      one(`select c.id from components c join spec_requests r on r.id = c.request_id where r.token = $1 and c.stock_item = $2`, [token, item]);
+    const sku = (code: string) => one("select id from skus where brand_id = $1 and code = $2", [brand.id, code]);
+
+    if (!(await component("sample-quill-creek-giftbox", "Trio gift box, folding carton"))) {
+      const supplier = await one(
+        `insert into suppliers (name, contact_email) values ('Pinecrest Paperboard', 'specs@pinecrestpaper.example')
+         on conflict (name) do update set contact_email = excluded.contact_email returning id`, [],
+      );
+      const req = await one(
+        `insert into spec_requests (token, brand_id, supplier_id, items, sent_at, answered_at)
+         values ('sample-quill-creek-giftbox', $1, $2, '{"Trio gift box, folding carton"}', now() - interval '12 days', now() - interval '4 days')
+         returning id`,
+        [brand.id, supplier],
+      );
+      await c.query(
+        `insert into components (supplier_id, request_id, stock_item, supplier_code, format, material, weight_grams,
+           recycled_pct, share_scope, submitted_by_name, submitted_by_email, submitted_at)
+         values ($1, $2, 'Trio gift box, folding carton', 'PP-T3-SBS', 'carton', 'paperboard', 85, 35, 'requesting_brand',
+           'Mara Quinn', 'specs@pinecrestpaper.example', now() - interval '4 days')`,
+        [supplier, req],
+      );
+    }
+    const jar10 = await component("sample-quill-creek-glass", "10 oz round glass jar, flint");
+    const jar16 = await component("sample-quill-creek-glass", "16 oz PET jar, clear");
+    const box = await component("sample-quill-creek-giftbox", "Trio gift box, folding carton");
+    const gift = await sku("QC-GIFT-3");
+    // The trio is three 10 oz jars in one carton.
+    if (gift && jar10 && box) {
+      await c.query(
+        `insert into sku_components (sku_id, component_id, units_per_sku) values ($1, $2, 3), ($1, $3, 1)
+         on conflict (sku_id, component_id) do nothing`,
+        [gift, jar10, box],
+      );
+    }
+    const facts = [[jar10, false, null], [jar16, false, true], [box, false, null]] as const;
+    for (const [id, small, clear] of facts) {
+      if (!id) continue;
+      await c.query(
+        `insert into component_facts (component_id, small_format, clear, set_by, note)
+         values ($1, $2, $3, 'Sample data', 'Made up for the sample brand') on conflict (component_id) do nothing`,
+        [id, small, clear],
+      );
+    }
+    return importSales(c, brand.id, "shopify", "quill-creek-shopify-orders.csv", parseShopifyOrders(csv));
+  });
+  console.log(`seed: added ${result.added} sample order lines for ${BRAND}`);
+}

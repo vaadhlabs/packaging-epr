@@ -1,5 +1,9 @@
 import pg from "pg";
 
+// Dates stay "2026-10-01" strings. Turned into a Date they land on local
+// midnight, and a machine east of UTC prints the day before.
+pg.types.setTypeParser(1082, (v) => v);
+
 const connectionString =
   process.env.DATABASE_URL ?? "postgres://epr:epr@localhost:5432/epr";
 

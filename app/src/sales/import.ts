@@ -1,0 +1,60 @@
+// Stores parsed order lines for a brand. An order line already on file (same
+// order, SKU and ship-to state, from any earlier import) is counted, not
+// added again. If its quantity differs we keep the first figure and say so,
+// since an edited order is something a person should look at.
+import type pg from "pg";
+import type { ParsedSales } from "./shopify.ts";
+
+export interface ImportResult {
+  importId: string;
+  added: number;
+  alreadyCounted: number;
+  changedSinceFirstImport: string[];
+  setAside: ParsedSales["setAside"];
+  unknownSkus: string[];
+}
+
+export async function importSales(
+  c: pg.PoolClient,
+  brandId: string,
+  source: "shopify",
+  fileName: string | null,
+  parsed: ParsedSales,
+): Promise<ImportResult> {
+  const imp = await c.query(
+    `insert into sales_imports (brand_id, source, file_name, lines_added, lines_already_counted, lines_set_aside, summary)
+     values ($1, $2, $3, 0, 0, 0, '{}') returning id`,
+    [brandId, source, fileName],
+  );
+  const importId: string = imp.rows[0].id;
+  let added = 0;
+  let alreadyCounted = 0;
+  const changed: string[] = [];
+
+  for (const l of parsed.lines) {
+    const r = await c.query(
+      `insert into sales_lines (brand_id, import_id, source, order_ref, sku_code, ship_state, ship_country, quantity, ordered_on)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       on conflict (brand_id, order_ref, sku_code, ship_state) do nothing`,
+      [brandId, importId, source, l.orderRef, l.sku, l.state, l.country, l.quantity, l.orderedOn],
+    );
+    if (r.rowCount) { added++; continue; }
+    alreadyCounted++;
+    const prior = await c.query(
+      "select quantity from sales_lines where brand_id = $1 and order_ref = $2 and sku_code = $3 and ship_state = $4",
+      [brandId, l.orderRef, l.sku, l.state],
+    );
+    if (prior.rows[0] && prior.rows[0].quantity !== l.quantity) {
+      changed.push(`${l.orderRef} ${l.sku}: ${prior.rows[0].quantity} on file, ${l.quantity} in this file`);
+    }
+  }
+
+  const known = new Set((await c.query("select code from skus where brand_id = $1", [brandId])).rows.map((r) => r.code));
+  const unknownSkus = [...new Set(parsed.lines.map((l) => l.sku).filter((s) => !known.has(s)))].sort();
+  const setAsideRows = parsed.setAside.reduce((t, s) => t + s.rows, 0);
+  await c.query(
+    `update sales_imports set lines_added = $2, lines_already_counted = $3, lines_set_aside = $4, summary = $5 where id = $1`,
+    [importId, added, alreadyCounted, setAsideRows, JSON.stringify({ rowsRead: parsed.rowsRead, setAside: parsed.setAside, changed, unknownSkus })],
+  );
+  return { importId, added, alreadyCounted, changedSinceFirstImport: changed, setAside: parsed.setAside, unknownSkus };
+}
