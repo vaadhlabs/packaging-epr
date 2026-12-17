@@ -78,7 +78,15 @@ The checker page never calls the server, so it can also be hosted on its own. `n
 
 When at least one state applies, the page offers to file for the brand. The test quotes two prices to half the leads each, so the link in each email carries one: `?price=1500` or `?price=3000`. Without one, the page leaves the price for the call. Set `VITE_BOOKING_URL` at build time to show a booking button, or `VITE_CONTACT_EMAIL` to show an address. With neither, it asks the reader to reply to the email that brought them.
 
-Nothing is hosted yet. When it is, the plan agreed on 17 December 2026 is Cloudflare Pages on its free pages.dev address, uploading that folder directly so the repo itself is never pushed, and no contact line until there's a business address.
+The checker is live at https://packaging-law-checker.pages.dev, on Cloudflare Pages. For now the project sits in a Cloudflare account shared with other work. The plan is a separate account for this product, and moving means creating the project there and redeploying. Only the checker is hosted: the spec form, server and database stay local.
+
+To redeploy after changing the checker, log in once with `npx wrangler@4.175.0 login`, then run:
+
+```bash
+nvm use && sh scripts/deploy-checker.sh
+```
+
+The live page leaves out the filing offer and keeps search engines away until those are switched on. Run it with `SHOW_OFFER=1` once counsel has read the offer, and `SEARCH_INDEXING=1` when the Oregon email is ready to go.
 
 ## Keeping the state rules honest
 
@@ -86,4 +94,4 @@ The rules live in `checker/src/rules.ts`. When you change one, re-read the sourc
 
 ## Not here yet, on purpose
 
-No sign-in, billing, filing or fee calculation. The plan for the test says not to build the platform, and none of that matters unless the test passes on 15 February 2027. Nothing is deployed anywhere: no cloud account, no pipeline.
+No sign-in, billing, filing or fee calculation. The plan for the test says not to build the platform, and none of that matters unless the test passes on 15 February 2027. Apart from the static checker, nothing is deployed, and there is no pipeline.
