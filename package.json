@@ -13,5 +13,6 @@
     "test": "npm test -w checker && npm test -w app",
     "typecheck": "npm run typecheck -w checker && npm run typecheck -w app",
     "build": "npm run build -w app"
-  }
+  },
+  "license": "MIT"
 }
