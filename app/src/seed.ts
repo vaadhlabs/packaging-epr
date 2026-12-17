@@ -23,6 +23,7 @@ if (exists.rowCount) {
 }
 await seedFeeSample();
 await seedOtherChannels();
+await seedPeople();
 await pool.end();
 
 async function seedBrand() {
@@ -164,4 +165,25 @@ async function seedOtherChannels() {
     await importSales(c, brand.id, "wholesale", "quill-creek-wholesale.csv", parseWholesaleOrders(read("quill-creek-wholesale.csv"))),
   ]);
   console.log(`seed: added ${amazon.added} Amazon and ${wholesale.added} wholesale sample order lines for ${BRAND}`);
+}
+
+// People to sign in as on a local copy: one staff account, and Quill Creek's
+// owner and one member. The addresses are made up; sign-in emails for them
+// land in the local mail catcher. Each is added once.
+async function seedPeople() {
+  const brand = (await pool.query("select id from brands where name = $1", [BRAND])).rows[0];
+  const staff = await pool.query(
+    "insert into users (email, name, is_staff) values ('staff@example.test', 'Sample staff', true) on conflict (email) do nothing returning id",
+  );
+  if (!brand || !staff.rowCount) return;
+  for (const [email, name, role] of [["dana@quillcreek.example", "Dana Ortiz", "owner"], ["sam@quillcreek.example", "Sam Reyes", "member"]]) {
+    const u = await pool.query(
+      "insert into users (email, name) values ($1, $2) on conflict (email) do update set name = users.name returning id", [email, name],
+    );
+    await pool.query(
+      "insert into memberships (user_id, brand_id, role, added_by) values ($1, $2, $3, $4) on conflict do nothing",
+      [u.rows[0].id, brand.id, role, staff.rows[0].id],
+    );
+  }
+  console.log(`seed: added staff@example.test as staff, and Quill Creek's owner and one member`);
 }

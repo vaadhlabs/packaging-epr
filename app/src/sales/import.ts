@@ -23,11 +23,12 @@ export async function importSales(
   source: SalesSource,
   fileName: string | null,
   parsed: ParsedSales,
+  uploadedBy: string | null = null,
 ): Promise<ImportResult> {
   const imp = await c.query(
-    `insert into sales_imports (brand_id, source, file_name, lines_added, lines_already_counted, lines_set_aside, summary)
-     values ($1, $2, $3, 0, 0, 0, '{}') returning id`,
-    [brandId, source, fileName],
+    `insert into sales_imports (brand_id, source, file_name, lines_added, lines_already_counted, lines_set_aside, summary, uploaded_by)
+     values ($1, $2, $3, 0, 0, 0, '{}', $4) returning id`,
+    [brandId, source, fileName, uploadedBy],
   );
   const importId: string = imp.rows[0].id;
   let added = 0;

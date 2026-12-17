@@ -16,10 +16,34 @@ Then open:
 
 - http://localhost:3000 for the checker
 - http://localhost:3000/spec/sample-quill-creek-closures for the spec form, as a supplier would see it
+- http://localhost:3000/sign-in for the screens brands and our staff sign in to
+- http://localhost:8025 for the mail catcher, where every email the app sends lands instead of going out
 
-If port 3000 is taken, run `WEB_PORT=3080 docker compose up --build` and use that port instead.
+If port 3000 is taken, run `WEB_PORT=3080 docker compose up --build` and use that port instead. `MAIL_WEB_PORT` moves the mail catcher the same way.
 
 The first start creates the database, loads CAA's 2027 fee rates and adds one made-up brand, Quill Creek Provisions, with four SKUs, five suppliers, five spec requests and a year of sales from Shopify, Amazon and a wholesale sheet that overlap the way real files do. Ridgeline Glass and Pinecrest Paperboard have answered. Coastal Closures is the open request linked above. Brightprint Labels was asked 25 days ago and hasn't answered, so the worker flags it overdue in its log. Restarting never re-seeds: anything you enter stays until you run `docker compose down -v`, which wipes the database.
+
+## Signing in
+
+There are no passwords. You enter your email address, and we send a link and a six-digit code, either of which signs you in once within 15 minutes. Five wrong codes and that email's code stops working. Asking with an address we don't know gets the same answer as a real one and sends nothing, so the page can't be used to find out who has an account.
+
+Three kinds of people sign in:
+
+- **Staff** (us) see every brand and the list of brands, and can add a brand. Staff are only ever added from the command line.
+- A brand's **owners** see its estimate, upload its sales files and add or remove people.
+- A brand's **members** see the estimate and upload sales files.
+
+Suppliers never sign in. Their spec links stay the only key they need.
+
+The sample install has a staff account, `staff@example.test`, and Quill Creek's owner `dana@quillcreek.example` and member `sam@quillcreek.example`. Sign in as any of them and read the code in the mail catcher. To add yourself as staff:
+
+```bash
+docker compose exec web npm run staff -- --email you@yourdomain.com --name "Your Name"
+```
+
+`--remove` takes staff access away and signs that person out everywhere. Removing someone from a brand on its People tab cuts their access on their next click: access is checked against their brands on every request.
+
+Locally, email goes to the mail catcher and never leaves the machine. Sending real email needs a provider, which hasn't been chosen; the mail code in `app/src/mail/mailer.ts` says where the sender goes.
 
 ## Adding a brand that signs up
 
@@ -131,7 +155,9 @@ The rates live in `app/src/fees/rate-data.ts`, one row per CAA category with the
 
 `checker/` is the obligation checker on its own: state rules as data, each with its source and the day it was last read, and a `check()` function with no dependencies. It's MIT-licensed so it can be published as open source. Its tests run with `npm test` (Node 22.6 or later).
 
-`app/` is one Node server, one worker and the two browser pages. Node 24 runs the TypeScript sources directly. Only the pages are built, by Vite. The database is plain SQL in `app/migrations/`, applied in order on start.
+`app/` is one Node server, one worker and three browser pages: the checker, the supplier spec form and the signed-in screens. Node 24 runs the TypeScript sources directly. Only the pages are built, by Vite. The database is plain SQL in `app/migrations/`, applied in order on start.
+
+`npm test` runs the unit tests and needs nothing running. The end-to-end test signs people in through real email against a running copy, so start `docker compose up` first, then run `npm run test:e2e -w app`. Point it elsewhere with `E2E_BASE` and `E2E_MAIL`. It makes its own brand and people each time, so it can run again on the same database.
 
 The checker page never calls the server, so it can also be hosted on its own. `npm run build:checker -w app` writes it alone to `app/dist-checker/`, with a security-headers file that blocks the page from sending anything anywhere, a robots file and a 404 page. Set `VITE_CONTACT_EMAIL` at build time to show a line inviting brands to write in.
 
@@ -153,4 +179,4 @@ The rules live in `checker/src/rules.ts`. When you change one, re-read the sourc
 
 ## Not here yet, on purpose
 
-No sign-in, billing, audit trail, alerts or filing. Reports still go to CAA by hand through its portal. Apart from the static checker, nothing is deployed, and there is no pipeline.
+No billing, audit trail, alerts or filing, and no real email sending. Products, spec requests, categories and "maybe counted twice" pairs are still set from the command line; the screens show them. Reports still go to CAA by hand through its portal. Apart from the static checker, nothing is deployed, and there is no pipeline.
