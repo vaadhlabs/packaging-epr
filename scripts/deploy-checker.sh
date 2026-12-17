@@ -13,10 +13,12 @@ if [ "$major" -lt 22 ] || { [ "$major" -eq 22 ] && [ "$minor" -lt 19 ]; }; then
   exit 1
 fi
 
-# Two switches, both off until Raj turns them on:
-#   SHOW_OFFER=1      include the filing offer (off until counsel has read it)
-#   SEARCH_INDEXING=1 let search engines index the page
-VITE_SHOW_OFFER=${SHOW_OFFER:-0} npm run -s build:checker
+# The live page's two switches come from scripts/checker-live.env, so a plain
+# redeploy keeps whatever is live. A value set on the command line wins.
+cmd_offer=${SHOW_OFFER-}; cmd_index=${SEARCH_INDEXING-}
+. ../scripts/checker-live.env
+SHOW_OFFER=${cmd_offer:-$SHOW_OFFER}; SEARCH_INDEXING=${cmd_index:-$SEARCH_INDEXING}
+VITE_SHOW_OFFER=$SHOW_OFFER npm run -s build:checker
 
 if [ "${SEARCH_INDEXING:-0}" != "1" ]; then
   printf 'User-agent: *\nDisallow: /\n' > dist-checker/robots.txt

@@ -145,7 +145,7 @@ To redeploy after changing the checker, log in once with `npx wrangler@4.175.0 l
 nvm use && sh scripts/deploy-checker.sh
 ```
 
-The live page leaves out the filing offer and keeps search engines away until those are switched on. Run it with `SHOW_OFFER=1` once counsel has read the offer, and `SEARCH_INDEXING=1` when the Oregon email is ready to go.
+What the live page shows is set in `scripts/checker-live.env`, so a plain redeploy keeps it as it is. Since 17 December 2026 the offer is on and search engines are kept away. To change either, edit that file, commit it and redeploy. `SEARCH_INDEXING=1` is the one to set when the Oregon email is ready to go.
 
 ## Keeping the state rules honest
 
