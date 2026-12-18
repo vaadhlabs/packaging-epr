@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, ApiError, day, money, num, STATE_NAMES, type EstimateView, type Me, type StateView } from "./api.ts";
 
 export function useLoad<T>(path: string, deps: unknown[] = []): [T | null, string | null, () => void] {
@@ -15,8 +15,16 @@ export function useLoad<T>(path: string, deps: unknown[] = []): [T | null, strin
 export const Failed = ({ message }: { message: string }) => <p className="problems" role="alert">{message}</p>;
 export const Loading = () => <p className="muted">Loading…</p>;
 
+/** The result of something the person just did, brought into view: on a long page it would otherwise sit above where they clicked. */
+export function Status({ message }: { message: { ok: boolean; text: string } | null }) {
+  const at = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { at.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [message]);
+  if (!message) return null;
+  return <p ref={at} className={message.ok ? "saved" : "problems"} role="status">{message.text}</p>;
+}
+
 export function Estimate({ brandId }: { brandId: string }) {
-  const [data, error] = useLoad<{ name: string; estimate: EstimateView }>(`/api/app/brands/${brandId}`);
+  const [data, error] = useLoad<{ name: string; estimate: EstimateView; started: { products: number; salesFiles: number; requests: number } }>(`/api/app/brands/${brandId}`);
   if (error) return <Failed message={error} />;
   if (!data) return <Loading />;
   const est = data.estimate;
@@ -28,6 +36,16 @@ export function Estimate({ brandId }: { brandId: string }) {
         {stale(est) && ` CAA hasn't published ${est.programYear} rates yet, so these figures use the ${stale(est)} rates, the latest there are.`}{" "}
         CAA's invoice is the amount due; this is our estimate from your sales files and your suppliers' specs.
       </p>
+      {(data.started.salesFiles === 0 || data.started.products === 0 || data.started.requests === 0) && (
+        <div className="note">
+          <strong>Three things fill this in.</strong> Until they're done, the figures below stay at zero.
+          <ol>
+            <li className={data.started.salesFiles ? "muted" : ""}>Upload a year of orders from each place you sell, on the <a href={`/app/brands/${brandId}/sales`}>Sales files</a> tab.{data.started.salesFiles > 0 && " Done."}</li>
+            <li className={data.started.products ? "muted" : ""}>List your products on the <a href={`/app/brands/${brandId}/packaging`}>Packaging</a> tab. SKUs from your sales files are waiting there with their names.{data.started.products > 0 && " Done."}</li>
+            <li className={data.started.requests ? "muted" : ""}>Ask each packaging supplier for weights and materials, on the same tab. We email them a short form.{data.started.requests > 0 && " Done."}</li>
+          </ol>
+        </div>
+      )}
       <div className="states">
         {est.states.map((s) => <StateSummary key={s.state} s={s} year={est.dataYear} />)}
       </div>
@@ -156,8 +174,8 @@ export function Sales({ brandId }: { brandId: string }) {
         <div className="saved" role="status">
           <p><strong>Read {num(result.rowsRead)} rows from the {result.source} file.</strong> {num(result.added)} order lines added, {num(result.alreadyCounted)} already here from an earlier upload.</p>
           {result.linked > 0 && <p>{num(result.linked)} lines name the same order in another file, and count once with it.</p>}
-          {result.setAside.length > 0 && <ul>{result.setAside.map((s) => <li key={s.reason}>Left out: {s.reason}, {num(s.rows)} rows{s.units ? `, ${num(s.units)} units` : ""}.</li>)}</ul>}
-          {result.unknownSkus.length > 0 && <p>These SKUs aren't on your product list yet, so they can't be priced: {result.unknownSkus.join(", ")}. Tell us and we'll add them.</p>}
+          {result.setAside.length > 0 && <ul>{result.setAside.map((s) => <li key={s.reason}>Left out: {s.reason}, {num(s.rows)} {s.rows === 1 ? "row" : "rows"}{s.units ? `, ${num(s.units)} units` : ""}.</li>)}</ul>}
+          {result.unknownSkus.length > 0 && <p>These SKUs aren't on your product list yet, so they can't be priced: {result.unknownSkus.join(", ")}. Add them on the <a href={`/app/brands/${brandId}/packaging`}>Packaging tab</a>, where they're listed with their names.</p>}
           {result.changedSinceFirstImport.length > 0 && <p>Some orders have a different quantity from the first upload, so we kept the first figure: {result.changedSinceFirstImport.slice(0, 5).join("; ")}.</p>}
         </div>
       )}

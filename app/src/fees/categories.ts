@@ -35,21 +35,21 @@ const CONTAINER = new Set<Format>(["jar", "bottle"]);
 const decide = (why: string): Placement => ({ ask: "category", why });
 const askSmall: Placement = {
   ask: "small",
-  why: "Every state has a small-format category for items with two or more sides of 2 inches or less. Say whether this one is.",
+  why: "Every state has a small-format category for items with two or more sides of 2 inches or less, and we haven't yet confirmed whether this one is.",
 };
 const askClear = (what: string): Placement => ({
   ask: "clear",
-  why: `${what} is split into clear and coloured categories. Say whether this one is clear.`,
+  why: `${what} is split into clear and coloured categories, and we haven't yet confirmed whether this one is clear.`,
 });
 
 export function placeComponent(state: State, material: Material, format: Format, facts: ComponentFacts): Placement {
-  if (material === "other") return decide("The supplier picked \"something else\" as the material. Read their notes and pick a category.");
+  if (material === "other") return decide("The supplier picked \"something else\" as the material, so we pick the category by hand from their notes.");
   if (material === "laminate") {
     if (state === "CA" && format === "pouch") return { key: "P46P", why: "Laminate pouch" };
-    return decide("Laminates are filed as paper or as plastic depending on what they're mostly made of. Check with the supplier and pick a category.");
+    return decide("Laminates are filed as paper or as plastic depending on what they're mostly made of. We check with the supplier and pick the category by hand.");
   }
-  if (material === "ps") return decide("Polystyrene is filed as foam or as solid plastic. Check which and pick a category.");
-  if (format === "other") return decide("The supplier picked \"something else\" for the kind of item. Read their notes and pick a category.");
+  if (material === "ps") return decide("Polystyrene is filed as foam or as solid plastic. We check which and pick the category by hand.");
+  if (format === "other") return decide("The supplier picked \"something else\" for the kind of item, so we pick the category by hand from their notes.");
 
   // Shipping boxes and mailers are never 2 inches on two sides; ask about everything else.
   if (format !== "shipper" && facts.small === null) return askSmall;
@@ -115,7 +115,7 @@ function california(m: Material, f: Format, small: boolean, facts: ComponentFact
     case "other_plastic":
       return FLEXIBLE.has(f) ? { key: "P36P", why: "Other plastic, film" } : { key: "P35P", why: "Other plastic, rigid" };
   }
-  return decide("No rule covers this material yet. Pick a category.");
+  return decide("No rule covers this material yet, so we pick the category by hand.");
 }
 
 function oregon(m: Material, f: Format, small: boolean, facts: ComponentFacts): Placement {
@@ -176,7 +176,7 @@ function oregon(m: Material, f: Format, small: boolean, facts: ComponentFacts): 
     case "other_plastic":
       return FLEXIBLE.has(f) ? { key: "other-flexible", why: "Other plastic, film" } : { key: "other-rigid-plastic", why: "Other plastic, rigid" };
   }
-  return decide("No rule covers this material yet. Pick a category.");
+  return decide("No rule covers this material yet, so we pick the category by hand.");
 }
 
 function colorado(m: Material, f: Format, small: boolean, facts: ComponentFacts): Placement {
@@ -227,5 +227,5 @@ function colorado(m: Material, f: Format, small: boolean, facts: ComponentFacts)
     case "other_plastic":
       return FLEXIBLE.has(f) ? { key: "other-flexible", why: "Other plastic, film" } : { key: "other-rigid-plastic", why: "Other plastic, rigid" };
   }
-  return decide("No rule covers this material yet. Pick a category.");
+  return decide("No rule covers this material yet, so we pick the category by hand.");
 }

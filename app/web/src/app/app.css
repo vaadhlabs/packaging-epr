@@ -13,7 +13,7 @@ nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--
 @media (max-width: 760px) { .states { grid-template-columns: 1fr; } }
 .states section { border-top: 2px solid var(--ink); padding-top: 12px; }
 .note { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 16px; margin: 12px 0; }
-.note ul { margin: 6px 0 0; padding-left: 20px; }
+.note ul, .note ol { margin: 6px 0 0; padding-left: 20px; }
 .inline-form { display: grid; grid-template-columns: 2fr 2fr 1fr auto; gap: 12px; align-items: end; }
 @media (max-width: 760px) { .inline-form { grid-template-columns: 1fr; } }
 .inline-form .field { margin: 0; }

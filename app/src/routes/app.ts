@@ -154,7 +154,13 @@ export const APP_ROUTES: AppRoute[] = [
       const name = (await brandName(id))!;
       const today = new Date();
       const est = await buildEstimate(pool, { id, name }, nextReportDataYear(today), today.toISOString().slice(0, 10));
-      return { id, name, estimate: est };
+      const started = (await pool.query(
+        `select (select count(*)::int from skus where brand_id = $1) as products,
+                (select count(*)::int from sales_imports where brand_id = $1) as "salesFiles",
+                (select count(*)::int from spec_requests where brand_id = $1) as requests`,
+        [id],
+      )).rows[0];
+      return { id, name, estimate: est, started };
     },
   },
   {
@@ -452,7 +458,7 @@ export const APP_ROUTES: AppRoute[] = [
       const report = supplyReport(await buildEstimate(pool, { id, name }, nextReportDataYear(today), today.toISOString().slice(0, 10)), state);
       await record(pool, personActor(v), {
         action: "report_downloaded", brandId: id,
-        summary: `Downloaded the ${STATE_NAMES[state]} supply report for ${report.dataYear}: ${report.totals.pounds} lb, ${report.blockers.length} things still to settle`,
+        summary: `Downloaded the ${STATE_NAMES[state]} supply report for ${report.dataYear}: ${report.totals.pounds.toLocaleString("en-US", { maximumFractionDigits: 1 })} lb, ${report.blockers.length === 1 ? "1 thing" : `${report.blockers.length} things`} still to settle`,
         details: { state, totals: report.totals, blockers: report.blockers.length, layout: REPORT_LAYOUT },
       });
       const file = `${name.replace(/[^A-Za-z0-9]+/g, "-").toLowerCase()}-${state.toLowerCase()}-supply-${report.dataYear}.csv`;

@@ -276,6 +276,7 @@ test("the new brand lists its products, asks a supplier, and links what comes ba
 
   const form = await call(`/api/spec-requests/${token}`);
   assert.equal(form.status, 200);
+  const answeredAt = Date.now();
   const sent = await call(`/api/spec-requests/${token}/components`, {
     method: "POST",
     body: {
@@ -287,6 +288,9 @@ test("the new brand lists its products, asks a supplier, and links what comes ba
     },
   });
   assert.equal(sent.status, 200, JSON.stringify(sent.body));
+  const arrived = await mailTo(founderEmail, answeredAt);
+  assert.equal(arrived.subject, `Jar Works ${run} sent the packaging details for Signed Up ${run}`);
+  assert.match(arrived.text, /\/app\/brands\/[0-9a-f-]+\/packaging/);
 
   const after = await call(`${base}/packaging`, { cookie: signedUp });
   assert.equal(after.body.waiting.length, 0);

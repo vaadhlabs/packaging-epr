@@ -5,7 +5,7 @@
 // estimate and the alerts pick it up on the next look.
 import { useState } from "react";
 import { api, ApiError, day, STATE_NAMES } from "./api.ts";
-import { Failed, Loading, useLoad } from "./brand.tsx";
+import { Failed, Loading, Status, useLoad } from "./brand.tsx";
 
 type St = "CA" | "CO" | "OR";
 type Place = { state: St; key: string; name: string; why: string; pickedBy: string | null } | { state: St; ask: "small" | "clear" | "category"; why: string };
@@ -49,7 +49,7 @@ export function ReviewView({ brandId }: { brandId: string }) {
         What the rules can't decide alone. Every answer is recorded with your name, and the estimate, the reports and the alerts
         use it straight away.
       </p>
-      {message && <p className={message.ok ? "saved" : "problems"} role="status">{message.text}</p>}
+      <Status message={message} />
 
       <h2>Packaging categories</h2>
       {data.components.length === 0 ? <p className="muted">No packaging is linked to this brand's products yet.</p> : (

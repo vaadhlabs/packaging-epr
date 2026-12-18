@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { pool, withTransaction } from "./db.ts";
 import { problemsWith, type SpecRequestView, type SpecSubmission } from "./shared/spec-options.ts";
 import { mailerFromEnv } from "./mail/mailer.ts";
+import { specsArrivedEmail } from "./mail/messages.ts";
 import { paymentsFromEnv } from "./billing/provider.ts";
 import { registerAuth, sameOriginOnly } from "./routes/auth.ts";
 import { registerApp } from "./routes/app.ts";
@@ -121,6 +122,24 @@ app.post<{ Params: { token: string }; Body: SpecSubmission }>("/api/spec-request
     });
   });
   req.log.info({ request: found.id, count: body.components.length }, "spec saved");
+  // Tell whoever asked, so they come back and say which products use what.
+  // The supplier's answer is saved either way; a failed email only goes in the log.
+  try {
+    const who = (await pool.query(
+      `select r.brand_id, coalesce(
+                (select array[u.email] from users u where u.id = r.requested_by and not u.is_staff),
+                (select array_agg(u.email) from memberships m join users u on u.id = m.user_id where m.brand_id = r.brand_id and m.role = 'owner'),
+                '{}') as emails
+         from spec_requests r where r.id = $1`,
+      [found.id],
+    )).rows[0];
+    const items = body.components.map((x) => x.stockItem.trim());
+    for (const to of who.emails as string[]) {
+      await mailer.send(specsArrivedEmail(to, found.brand, found.supplier, items, `${baseUrl}/app/brands/${who.brand_id}/packaging`));
+    }
+  } catch (err) {
+    req.log.error(err, "couldn't email that specs arrived");
+  }
   const { id: _id, supplierId: _s, ...view } = (await loadRequest(req.params.token))!;
   return view;
 });

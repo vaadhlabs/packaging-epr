@@ -3,7 +3,7 @@
 // change it; every change is on the Activity tab.
 import { useState } from "react";
 import { api, ApiError, day } from "./api.ts";
-import { Failed, Loading, useLoad } from "./brand.tsx";
+import { Failed, Loading, Status, useLoad } from "./brand.tsx";
 
 interface Packaging {
   skus: { code: string; name: string; components: { item: string; supplier: string; material: string; kind: string; grams: number; perSku: number }[] }[];
@@ -42,7 +42,7 @@ export function PackagingView({ brandId }: { brandId: string }) {
         List what you sell, ask each supplier for the weight and material of what they make for you, then say which products use
         which item. A product with no packaging adds nothing to the fee until it has some.
       </p>
-      {message && <p className={message.ok ? "saved" : "problems"} role="status">{message.text}</p>}
+      <Status message={message} />
 
       <h2>Products</h2>
       {data.skus.length === 0 ? <p className="muted">No products on the list yet. Add them below.</p> : (

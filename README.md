@@ -23,6 +23,22 @@ If port 3000 is taken, run `WEB_PORT=3080 docker compose up --build` and use tha
 
 The first start creates the database, loads CAA's 2027 fee rates and adds one made-up brand, Quill Creek Provisions, with four SKUs, five suppliers, five spec requests and a year of sales from Shopify, Amazon and a wholesale sheet that overlap the way real files do. Ridgeline Glass and Pinecrest Paperboard have answered. Coastal Closures is the open request linked above. Brightprint Labels was asked 25 days ago and hasn't answered, so the worker flags it overdue in its log. Restarting never re-seeds: anything you enter stays until you run `docker compose down -v`, which wipes the database.
 
+## The whole journey, on one machine
+
+From a fresh `docker compose up`, with nothing set up by hand. Every email lands in the mail catcher at http://localhost:8025.
+
+1. On the checker at http://localhost:3000, enter sales above a state's threshold. The offer at the bottom links to **Set up your brand**. Give a brand name and an email, and use the code or link from the email.
+2. As the owner, upload the samples in `app/sample/` on **Sales files**: the Shopify, Amazon and wholesale files.
+3. On **Packaging**, add the SKUs the files brought in (named from the files), then ask a supplier, with any address: the request arrives in the mail catcher.
+4. Open the link in that email and fill in the form as the supplier. The owner gets an email saying the details are in.
+5. Back on **Packaging**, put each item on the products that use it. The estimate fills in, with what's still missing listed.
+6. Sign in as `staff@example.test`. On the brand's **Our calls** tab, answer the size questions and settle look-alike orders; on **Billing**, set the price.
+7. Alerts open and close on the worker's round, every 10 minutes. `docker compose restart worker` runs one now; set `WORKER_INTERVAL_SECONDS` for a shorter round.
+8. As the owner, on **Billing**, ask to pay the deposit; staff get an email, and record the money on the same tab. The owner gets a receipt.
+9. As the owner, download each state's file on **Reports**.
+
+`app/e2e/screens.test.ts` walks the same path over HTTP and reads the emails back from the mail catcher: `npm run test:e2e -w app` against a running stack.
+
 ## Signing in
 
 There are no passwords. You enter your email address, and we send a link and a six-digit code, either of which signs you in once within 15 minutes. Five wrong codes and that email's code stops working. Asking with an address we don't know gets the same answer as a real one and sends nothing, so the page can't be used to find out who has an account.

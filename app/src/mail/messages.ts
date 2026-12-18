@@ -56,6 +56,21 @@ export function specRequestEmail(to: string, brand: string, asker: { name: strin
   };
 }
 
+/** To the person who asked a supplier for specs (or the brand's owners): the answer is in, and the next step is theirs. */
+export function specsArrivedEmail(to: string, brand: string, supplier: string, items: string[], packagingUrl: string): Email {
+  return {
+    to,
+    subject: `${supplier} sent the packaging details for ${brand}`,
+    text: [
+      `${supplier} filled in the weight and material of:`,
+      "",
+      ...items.map((i) => `- ${i}`),
+      "",
+      `Say which of your products each one goes on, on the Packaging tab, and they'll count in the estimate: ${packagingUrl}`,
+    ].join("\n"),
+  };
+}
+
 export function inviteEmail(to: string, inviter: string, brand: string, role: "owner" | "member", signInUrl: string): Email {
   const can = role === "owner"
     ? "You'll see what each state's packaging fee is likely to be, upload sales files, and add or remove the people who can see it."

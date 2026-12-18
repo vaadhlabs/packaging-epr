@@ -144,10 +144,10 @@ function Offer() {
         )}
       </p>
       {signUp && (
-        <p>
-          Rather start now? <a className="button" href={signUp}>Set up your brand</a> and upload your sales files. You'll
-          see each state's likely fee before you pay anything.
-        </p>
+        <>
+          <p>Rather start now? Upload your sales files and see each state's likely fee before you pay anything.</p>
+          <p><a className="button" href={signUp}>Set up your brand</a></p>
+        </>
       )}
     </section>
   );
