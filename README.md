@@ -57,6 +57,16 @@ The worker also keeps a list of what needs attention, and opens or closes each i
 
 Each round, the worker emails what's new: one email per person, listing everything, never one per alert. A brand's owners get the brand's alerts and staff get everything. Members see alerts on the Activity tab but aren't emailed. Choosing who gets what is a later setting. The 15 January date and the warning days are placeholders in `app/src/alerts/rules.ts`.
 
+## Reports for CAA
+
+Each brand's Reports tab adds its packaging up by CAA reporting category for every state, which is what CAA's annual supply report asks for, and lists what has to be settled before it can go: products sold with no packaging, components no rule could place, orders that might be counted twice, suppliers still to answer. Every download is recorded in the audit trail. The same file comes from the command line:
+
+```bash
+docker compose exec -T web npm run -s report -- --brand "Larch Hill Apothecary" --state CA > larch-hill-ca-supply.csv
+```
+
+The columns are ours for now. CAA's upload template sits behind its producer portal, which we haven't seen. When we have it, change the columns in `app/src/reports/supply.ts` and the layout name there; the figures underneath stay the same. Reports still go to CAA by hand: whether we can upload them for a brand is a question for counsel.
+
 ## Billing
 
 Each brand pays a fixed price for all three states, set per brand on its Billing tab by our staff, with a deposit that counts toward it and comes back if we can't file. The test quotes two prices, so there's no default.
@@ -199,4 +209,4 @@ The rules live in `checker/src/rules.ts`. When you change one, re-read the sourc
 
 ## Not here yet, on purpose
 
-No filing, no real email sending and no payment provider. Products, spec requests, categories and "maybe counted twice" pairs are still set from the command line; the screens show them. Reports still go to CAA by hand through its portal. Apart from the static checker, nothing is deployed, and there is no pipeline.
+No real email sending, no payment provider, and no upload to CAA: those wait on choices made when this goes live. Products, spec requests, categories and "maybe counted twice" pairs are still set from the command line; the screens show them. Apart from the static checker, nothing is deployed, and there is no pipeline.

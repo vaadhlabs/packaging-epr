@@ -21,6 +21,8 @@ import { FORMATS, MATERIALS } from "../shared/spec-options.ts";
 import { personActor, record } from "../audit.ts";
 import { salesEvent } from "../sales/import.ts";
 import { dollars, standing, toCents, type Payment } from "../billing/ledger.ts";
+import { REPORT_LAYOUT, supplyCsv, supplyReport } from "../reports/supply.ts";
+import { STATES, STATE_NAMES, type State } from "../fees/rate-data.ts";
 import { paymentReceived, paymentRequestedToOwner, paymentRequestedToStaff } from "../mail/messages.ts";
 
 export interface AppDeps {
@@ -216,6 +218,33 @@ export const APP_ROUTES: AppRoute[] = [
         [req.params.brandId],
       )).rows,
     }),
+  },
+  {
+    method: "GET", url: "/api/app/brands/:brandId/reports", access: "brand:read",
+    handler: async (req) => {
+      const id = req.params.brandId;
+      const today = new Date();
+      const est = await buildEstimate(pool, { id, name: (await brandName(id))! }, nextReportDataYear(today), today.toISOString().slice(0, 10));
+      return { layout: REPORT_LAYOUT, reports: STATES.map((st) => supplyReport(est, st)) };
+    },
+  },
+  {
+    method: "GET", url: "/api/app/brands/:brandId/reports/:state/csv", access: "brand:read",
+    handler: async (req, reply, v) => {
+      const id = req.params.brandId;
+      const state = req.params.state?.toUpperCase() as State;
+      if (!STATES.includes(state)) return reply.code(404).send({ message: "We prepare reports for California, Colorado and Oregon only." });
+      const name = (await brandName(id))!;
+      const today = new Date();
+      const report = supplyReport(await buildEstimate(pool, { id, name }, nextReportDataYear(today), today.toISOString().slice(0, 10)), state);
+      await record(pool, personActor(v), {
+        action: "report_downloaded", brandId: id,
+        summary: `Downloaded the ${STATE_NAMES[state]} supply report for ${report.dataYear}: ${report.totals.pounds} lb, ${report.blockers.length} things still to settle`,
+        details: { state, totals: report.totals, blockers: report.blockers.length, layout: REPORT_LAYOUT },
+      });
+      const file = `${name.replace(/[^A-Za-z0-9]+/g, "-").toLowerCase()}-${state.toLowerCase()}-supply-${report.dataYear}.csv`;
+      return reply.type("text/csv; charset=utf-8").header("content-disposition", `attachment; filename="${file}"`).send(supplyCsv(report));
+    },
   },
   {
     method: "GET", url: "/api/app/brands/:brandId/billing", access: "brand:read",

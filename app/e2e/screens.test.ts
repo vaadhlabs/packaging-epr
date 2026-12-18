@@ -194,3 +194,19 @@ test("billing: staff set the price, an owner asks to pay, staff record it, membe
   assert.equal(view.body.payments.length, 1, "the request was settled, not duplicated");
   assert.equal(view.body.payments[0].status, "paid");
 });
+
+test("reports: a member downloads a state's file, and the download is on record", async () => {
+  const mem3 = `member3-${run}@example.test`;
+  await call(`/api/app/brands/${brandId}/people`, { method: "POST", cookie: owner, body: { email: mem3, role: "member" } });
+  const m3 = await signInWithCode(mem3);
+  const list = await call(`/api/app/brands/${brandId}/reports`, { cookie: m3 });
+  assert.equal(list.status, 200);
+  assert.deepEqual(list.body.reports.map((r: { state: string }) => r.state), ["CA", "CO", "OR"]);
+  const file = await call(`/api/app/brands/${brandId}/reports/ca/csv`, { cookie: m3 });
+  assert.equal(file.status, 200);
+  assert.match(file.body, /^Producer,Test Brand /);
+  assert.equal((await call(`/api/app/brands/${brandId}/reports/wa/csv`, { cookie: m3 })).status, 404);
+  assert.equal((await call(`/api/app/brands/${quillCreekId}/reports/ca/csv`, { cookie: m3 })).status, 404);
+  const activity = await call(`/api/app/brands/${brandId}/activity`, { cookie: owner });
+  assert.ok(activity.body.events.some((e: { summary: string; actor: string }) => e.actor.includes(mem3) && /California supply report/.test(e.summary)));
+});

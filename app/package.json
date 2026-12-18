@@ -24,6 +24,7 @@
     "fees": "node src/cli/fees.ts",
     "match": "node src/cli/match.ts",
     "staff": "node src/cli/staff.ts",
+    "report": "node src/cli/report.ts",
     "test:e2e": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"e2e/*.test.ts\""
   },
   "dependencies": {
