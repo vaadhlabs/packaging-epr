@@ -104,19 +104,38 @@ export const APP_ROUTES: AppRoute[] = [
   },
   {
     method: "POST", url: "/api/app/brands", access: "staff",
-    handler: async (req, reply, v) => {
-      const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+    handler: async (req, reply, v, deps) => {
+      const name = typeof req.body?.name === "string" ? req.body.name.trim().replace(/\s+/g, " ") : "";
       if (!name) return reply.code(400).send({ message: "Give the brand's name as it trades." });
+      const contactName = str(req.body?.contactName);
+      const contactEmail = normaliseEmail(req.body?.contactEmail);
+      if (req.body?.contactEmail && !contactEmail) return reply.code(400).send({ message: "That contact email doesn't look like an address. Check it, or leave it empty." });
       const created = await withTransaction(async (c) => {
+        if ((await c.query("select 1 from brands where lower(name) = lower($1)", [name])).rowCount) return null;
         const r = await c.query(
-          "insert into brands (name, contact_name, contact_email) values ($1, $2, $3) on conflict (name) do nothing returning id, name",
-          [name, str(req.body?.contactName), normaliseEmail(req.body?.contactEmail)],
+          "insert into brands (name, contact_name, contact_email) values ($1, $2, $3) returning id, name",
+          [name, contactName, contactEmail],
         );
-        if (r.rowCount) await record(c, personActor(v), { action: "brand_added", brandId: r.rows[0].id, summary: `Added ${name}` });
-        return r.rows[0] ?? null;
+        const brandId = r.rows[0].id;
+        await record(c, personActor(v), { action: "brand_added", brandId, summary: `Added ${name}` });
+        // The contact is the brand's first owner, so they can sign in and
+        // bring in everyone else themselves.
+        if (contactEmail) {
+          const user = (await c.query(
+            "insert into users (email, name) values ($1, $2) on conflict (email) do update set name = coalesce(users.name, excluded.name) returning id",
+            [contactEmail, contactName],
+          )).rows[0];
+          await c.query("insert into memberships (user_id, brand_id, role, added_by) values ($1, $2, 'owner', $3)", [user.id, brandId, v.userId]);
+          await record(c, personActor(v), { action: "person_added", brandId, summary: `Added ${contactEmail} as an owner`, details: { userId: user.id, role: "owner", was: null } });
+        }
+        return r.rows[0];
       });
       if (!created) return reply.code(409).send({ message: `${name} is already on file.` });
-      return created;
+      if (contactEmail) {
+        await deps.mailer.send(inviteEmail(contactEmail, v.name ?? v.email, name, "owner", `${deps.baseUrl}/sign-in`));
+        return { ...created, message: `${name} is on file, and we've emailed ${contactEmail} to sign in as its owner.` };
+      }
+      return { ...created, message: `${name} is on file. Add its owner from the brand's People tab.` };
     },
   },
   {

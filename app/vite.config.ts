@@ -24,6 +24,8 @@ export default defineConfig(({ mode }) => {
         input: checkerOnly ? { index: web + "index.html" } : { index: web + "index.html", spec: web + "spec.html", app: web + "app.html" },
       },
     },
+    // The checker links to sign-up only when the app is behind it.
+    define: checkerOnly ? {} : { "import.meta.env.VITE_SIGNUP_URL": JSON.stringify(process.env.VITE_SIGNUP_URL ?? "/start") },
     server: { proxy: { "/api": "http://localhost:3000" } },
   };
 });

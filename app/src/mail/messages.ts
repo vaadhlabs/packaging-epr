@@ -18,6 +18,22 @@ export function signInEmail(to: string, link: string, code: string): Email {
   };
 }
 
+export function signUpEmail(to: string, brand: string, link: string, code: string): Email {
+  return {
+    to,
+    subject: `Your code to set up ${brand} is ${code}`,
+    text: [
+      `Open this link to finish setting up the packaging filings for ${brand}:`,
+      "",
+      link,
+      "",
+      `Or type this code on the page you signed up on: ${code}`,
+      "",
+      `Both work once, for the next ${SIGN_IN_MINUTES} minutes. If you didn't ask for this, ignore this email: nothing is set up until the link or code is used.`,
+    ].join("\n"),
+  };
+}
+
 export function inviteEmail(to: string, inviter: string, brand: string, role: "owner" | "member", signInUrl: string): Email {
   const can = role === "owner"
     ? "You'll see what each state's packaging fee is likely to be, upload sales files, and add or remove the people who can see it."

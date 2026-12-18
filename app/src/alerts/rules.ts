@@ -6,7 +6,8 @@
 //   brand   the brand's owners get it by email and every member sees it on
 //           the screens; our staff see it too
 //   staff   only our staff: work that's ours to do (chasing a supplier,
-//           placing a component, settling a pair of orders)
+//           placing a component, settling a pair of orders, pricing a
+//           brand that just signed up)
 
 import type { Estimate } from "../fees/estimate.ts";
 import { STATE_NAMES } from "../fees/rate-data.ts";
@@ -24,6 +25,8 @@ export interface BrandSituation {
   estimate: Pick<Estimate, "dataYear" | "states">;
   overdueRequests: { id: string; supplier: string; items: string[]; days: number }[];
   hasSalesInYear: boolean;
+  /** Whether our staff have set the brand's price, which the owner needs before paying the deposit. */
+  hasPrice: boolean;
 }
 
 /** Days before the 31 May report at which we warn, if the figure still has gaps. */
@@ -74,13 +77,20 @@ export function alertsFor(s: BrandSituation): AlertCandidate[] {
   for (const [sku, n] of unknown) {
     out.push({
       kind: "unknown_sku", key: sku, audience: "brand",
-      message: `Your sales files have ${units(n)} of ${sku} shipped to California, Colorado or Oregon, but ${sku} isn't on your product list. Tell us what it is, or check the SKU in your store.`,
+      message: `Your sales files have ${units(n)} of ${sku} shipped to California, Colorado or Oregon, but ${sku} isn't on your product list. Add it on the Packaging tab, or check the SKU in your store.`,
     });
   }
   for (const [sku, u] of unpacked) {
     out.push({
       kind: "unpacked_sku", key: sku, audience: "staff",
       message: `${s.brand} shipped ${units(u.units)} of ${sku} (${u.name}) into the three states with no packaging on file. Ask its suppliers for specs, or link specs we already have.`,
+    });
+  }
+
+  if (!s.hasPrice) {
+    out.push({
+      kind: "no_price", key: "quote", audience: "staff",
+      message: `${s.brand} has no price set, so its owners can't pay the deposit. Set one on its Billing tab.`,
     });
   }
 

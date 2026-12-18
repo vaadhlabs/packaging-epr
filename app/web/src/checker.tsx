@@ -11,6 +11,9 @@ const booking = import.meta.env.VITE_BOOKING_URL as string | undefined;
 // The offer is off on the hosted page until counsel has read it; the deploy
 // script builds with VITE_SHOW_OFFER=0 unless told otherwise.
 const showOffer = import.meta.env.VITE_SHOW_OFFER !== "0";
+// Set only when the checker is served by the app itself (vite.config.ts), so
+// the hosted checker, which has no app behind it, never shows it.
+const signUp = import.meta.env.VITE_SIGNUP_URL as string | undefined;
 
 // The test quotes two prices, to half the leads each. The link in each email
 // says which one that lead sees: ?price=1500 or ?price=3000. Any other value,
@@ -140,6 +143,12 @@ function Offer() {
           <>Reply to the email that brought you here and we'll set it up.</>
         )}
       </p>
+      {signUp && (
+        <p>
+          Rather start now? <a className="button" href={signUp}>Set up your brand</a> and upload your sales files. You'll
+          see each state's likely fee before you pay anything.
+        </p>
+      )}
     </section>
   );
 }

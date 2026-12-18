@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import "../styles.css";
 import "./app.css";
 import { api, ApiError, day, go, type Me } from "./api.ts";
-import { LinkLanding, SignIn } from "./sign-in.tsx";
+import { LinkLanding, SignIn, Start } from "./sign-in.tsx";
 import { ActivityView, Estimate, PackagingView, People, Sales } from "./brand.tsx";
 import { BillingView } from "./billing.tsx";
 import { ReportsView } from "./reports.tsx";
@@ -28,6 +28,7 @@ function A({ to, children, current }: { to: string; children: React.ReactNode; c
 
 function App() {
   const path = usePath();
+  if (path === "/start") return <Start />;
   if (path === "/sign-in") return <SignIn />;
   if (path === "/sign-in/link") return <LinkLanding />;
   return <SignedIn path={path} />;
@@ -101,6 +102,7 @@ function Home({ me }: { me: Me }) {
       <>
         <h1>You're signed in, but not part of a brand yet</h1>
         <p className="lede">The person who invited you may have removed you, or used another address. Ask them to add {me.email}.</p>
+        <p>If you were setting up a new brand, someone else took its name before you confirmed your email. <a href="/start">Set it up again</a> under another name, or reply to any email from us.</p>
       </>
     );
   }
@@ -126,8 +128,8 @@ function StaffBrands() {
   async function add(e: React.FormEvent) {
     e.preventDefault();
     try {
-      const b = await api<{ id: string; name: string }>("/api/app/brands", { method: "POST", body: { name, contactName, contactEmail } });
-      setMessage({ ok: true, text: `${b.name} is on file. Add its owner from the brand's People tab.` });
+      const b = await api<{ id: string; name: string; message: string }>("/api/app/brands", { method: "POST", body: { name, contactName, contactEmail } });
+      setMessage({ ok: true, text: b.message });
       setName(""); setContactName(""); setContactEmail("");
       load();
     } catch (err) {
@@ -157,11 +159,12 @@ function StaffBrands() {
           </tbody>
         </table>
       )}
-      <h2>Add a brand that signed up</h2>
+      <h2>Add a brand</h2>
+      <p className="muted">Brands can also set themselves up at <a href="/start">/start</a>. The owner's email gets an invitation to sign in.</p>
       <form className="inline-form" onSubmit={add}>
         <div className="field"><label htmlFor="b-name">Brand name</label><input id="b-name" type="text" required value={name} onChange={(e) => setName(e.target.value)} /></div>
         <div className="field"><label htmlFor="b-contact">Contact</label><input id="b-contact" type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} /></div>
-        <div className="field"><label htmlFor="b-email">Contact email</label><input id="b-email" type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} /></div>
+        <div className="field"><label htmlFor="b-email">Owner's email</label><input id="b-email" type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} /></div>
         <button className="primary">Add</button>
       </form>
       <p className="muted">Products, spec requests and categories are still set from the command line; see the README.</p>

@@ -25,6 +25,7 @@ if (existsSync(dist)) {
   await app.register(fastifyStatic, { root: dist });
   app.get("/spec/:token", (_req, reply) => reply.sendFile("spec.html"));
   const screens = (_req: unknown, reply: { sendFile: (f: string) => unknown }) => reply.sendFile("app.html");
+  app.get("/start", screens);
   app.get("/sign-in", screens);
   app.get("/sign-in/link", screens);
   app.get("/app", screens);

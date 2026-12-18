@@ -27,6 +27,10 @@ The first start creates the database, loads CAA's 2027 fee rates and adds one ma
 
 There are no passwords. You enter your email address, and we send a link and a six-digit code, either of which signs you in once within 15 minutes. Five wrong codes and that email's code stops working. Asking with an address we don't know gets the same answer as a real one and sends nothing, so the page can't be used to find out who has an account.
 
+A brand can set itself up at `/start`, which the checker links to when the app serves it. The person gives the brand's name and their email, and gets the same link and code. The brand is only made, with them as its owner, once they use one, so nobody can claim a brand's name, or name someone else as its owner, with an address they don't hold. A name already on file is refused, with a pointer to that brand's owners. The hosted checker has no app behind it and shows no sign-up link: the link is only built in when `vite.config.ts` builds the app's own pages.
+
+Staff can also add a brand from the brand list. If they give the owner's email, that person becomes its owner and gets an invitation. Either way, staff get a "no price set" alert until they set the brand's price on its Billing tab, since the owner can't pay a deposit before then.
+
 Three kinds of people sign in:
 
 - **Staff** (us) see every brand and the list of brands, and can add a brand. Staff are only ever added from the command line.

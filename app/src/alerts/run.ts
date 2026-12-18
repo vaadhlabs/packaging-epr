@@ -34,7 +34,8 @@ export async function runAlerts(db: pg.Pool, mailer: Mailer, baseUrl: string, no
       "select 1 from sales_lines where brand_id = $1 and ordered_on >= make_date($2, 1, 1) and ordered_on < make_date($2 + 1, 1, 1) limit 1",
       [b.id, dataYear],
     )).rowCount! > 0;
-    const wanted = alertsFor({ brand: b.name, today: now, estimate, overdueRequests: overdue, hasSalesInYear: hasSales });
+    const hasPrice = (await db.query("select 1 from quotes where brand_id = $1", [b.id])).rowCount! > 0;
+    const wanted = alertsFor({ brand: b.name, today: now, estimate, overdueRequests: overdue, hasSalesInYear: hasSales, hasPrice });
 
     await withTransaction(async (c) => {
       const open = (await c.query("select id, kind, key from alerts where brand_id = $1 and resolved_at is null", [b.id])).rows;

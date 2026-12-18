@@ -6,7 +6,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { pool } from "../db.ts";
 import type { Mailer } from "../mail/mailer.ts";
-import { endSession, signInWithCode, signInWithLink, START_ANSWER, startSignIn } from "../auth/service.ts";
+import { endSession, signInWithCode, signInWithLink, START_ANSWER, startSignIn, startSignUp } from "../auth/service.ts";
 import { COOKIE, readCookie, sessionCookie } from "../auth/tokens.ts";
 
 export interface AuthDeps {
@@ -26,6 +26,11 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps) {
   app.post<{ Body: { email?: unknown } }>("/api/auth/start", async (req) => {
     await startSignIn(pool, req.body?.email, deps.baseUrl, deps.mailer, (m) => req.log.info(m));
     return { message: START_ANSWER };
+  });
+
+  app.post<{ Body: { brand?: unknown; name?: unknown; email?: unknown } }>("/api/auth/sign-up", async (req, reply) => {
+    const r = await startSignUp(pool, req.body ?? {}, deps.baseUrl, deps.mailer, (m) => req.log.info(m));
+    return r.ok ? { message: r.message } : reply.code(r.status).send({ message: r.message });
   });
 
   app.post<{ Body: { token?: unknown } }>("/api/auth/link", async (req, reply) => {

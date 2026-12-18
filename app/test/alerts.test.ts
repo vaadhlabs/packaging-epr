@@ -15,7 +15,7 @@ const line = (over: Partial<FeeLine>): FeeLine => ({
 });
 const situation = (over: Partial<BrandSituation>): BrandSituation => ({
   brand: "Quill Creek Provisions", today: new Date("2026-12-17T12:00:00Z"),
-  estimate: { dataYear: 2026, states: [state({})] }, overdueRequests: [], hasSalesInYear: true, ...over,
+  estimate: { dataYear: 2026, states: [state({})] }, overdueRequests: [], hasSalesInYear: true, hasPrice: true, ...over,
 });
 const kinds = (s: BrandSituation) => alertsFor(s).map((a) => `${a.kind}:${a.audience}`).sort();
 
@@ -40,6 +40,13 @@ test("a component no rule can place is one alert, naming every state it blocks",
 test("an unlisted SKU is the brand's to explain; a SKU with no packaging is ours to chase", () => {
   const s = situation({ estimate: { dataYear: 2026, states: [state({ unknownSkus: [{ sku: "QC-AB-2S", units: 24 }], unpackedSkus: [{ sku: "QC-GR-12", name: "Granola", units: 30 }] })] } });
   assert.deepEqual(kinds(s), ["unknown_sku:brand", "unpacked_sku:staff"]);
+});
+
+test("a brand with no price is ours to price, and the alert goes once there is one", () => {
+  const a = alertsFor(situation({ hasPrice: false }));
+  assert.deepEqual(a.map((x) => [x.kind, x.audience]), [["no_price", "staff"]]);
+  assert.match(a[0].message, /can't pay the deposit\. Set one on its Billing tab/);
+  assert.deepEqual(alertsFor(situation({ hasPrice: true })), []);
 });
 
 test("no sales for the year: nothing in December, a reminder from 15 January", () => {

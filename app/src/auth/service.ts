@@ -1,12 +1,12 @@
 // Signing in and out, against the database.
 //
-// Only people we've added can sign in: staff (npm run staff) and anyone a
-// brand's owner or our staff invited. Asking with any other address gets
-// the same answer as a real one, so the sign-in page can't be used to find
-// out who has an account.
+// Only people we've added can sign in: staff (npm run staff), anyone a
+// brand's owner or our staff invited, and anyone who set up a brand of their
+// own at /start. Asking with any other address gets the same answer as a
+// real one, so the sign-in page can't be used to find out who has an account.
 import type pg from "pg";
 import type { Mailer } from "../mail/mailer.ts";
-import { signInEmail } from "../mail/messages.ts";
+import { signInEmail, signUpEmail } from "../mail/messages.ts";
 import type { Role, Viewer } from "./policy.ts";
 import { record } from "../audit.ts";
 import {
@@ -28,21 +28,68 @@ export async function startSignIn(db: Db, rawEmail: unknown, baseUrl: string, ma
     log(`sign-in asked for an address with no account`);
     return;
   }
+  await sendToken(db, user.id, email, baseUrl, mailer, log, null);
+}
+
+/** Emails a link and a code, unless this address has had too many in the last 15 minutes. */
+async function sendToken(db: Db, userId: string, email: string, baseUrl: string, mailer: Mailer, log: (m: string) => void, signUpBrand: string | null): Promise<boolean> {
   const recent = await db.query(
     "select count(*)::int as n from sign_in_tokens where user_id = $1 and created_at > now() - make_interval(mins => $2)",
-    [user.id, SIGN_IN_MINUTES],
+    [userId, SIGN_IN_MINUTES],
   );
   if (recent.rows[0].n >= MAX_SIGN_IN_EMAILS) {
-    log(`sign-in email limit reached for user ${user.id}`);
-    return;
+    log(`sign-in email limit reached for user ${userId}`);
+    return false;
   }
   const [link, code] = [newToken(), newCode()];
   await db.query(
-    `insert into sign_in_tokens (user_id, link_hash, code_hash, expires_at)
-     values ($1, $2, $3, now() + make_interval(mins => $4))`,
-    [user.id, hash(link), hash(`${user.id}:${code}`), SIGN_IN_MINUTES],
+    `insert into sign_in_tokens (user_id, link_hash, code_hash, expires_at, sign_up_brand)
+     values ($1, $2, $3, now() + make_interval(mins => $4), $5)`,
+    [userId, hash(link), hash(`${userId}:${code}`), SIGN_IN_MINUTES, signUpBrand],
   );
-  await mailer.send(signInEmail(email, `${baseUrl}/sign-in/link?t=${encodeURIComponent(link)}`, code));
+  const url = `${baseUrl}/sign-in/link?t=${encodeURIComponent(link)}`;
+  await mailer.send(signUpBrand ? signUpEmail(email, signUpBrand, url, code) : signInEmail(email, url, code));
+  return true;
+}
+
+export type SignUpResult = { ok: true; message: string } | { ok: false; status: 400 | 409; message: string };
+
+/**
+ * Starts setting up a new brand. Nothing is made yet but the person's row:
+ * the brand and their ownership come when they use the link or code
+ * (finishSignUp), which proves the address is theirs.
+ */
+export async function startSignUp(
+  db: Db, input: { brand?: unknown; name?: unknown; email?: unknown }, baseUrl: string, mailer: Mailer, log: (m: string) => void,
+): Promise<SignUpResult> {
+  const brand = typeof input.brand === "string" ? input.brand.trim().replace(/\s+/g, " ") : "";
+  const name = typeof input.name === "string" ? input.name.trim().slice(0, 120) : "";
+  const email = normaliseEmail(input.email);
+  if (!brand || brand.length > 120) return { ok: false, status: 400, message: "Give your brand's name as it trades, in 120 characters or fewer." };
+  if (!email) return { ok: false, status: 400, message: "Enter the email address you'll sign in with." };
+  if ((await db.query("select 1 from brands where lower(name) = lower($1)", [brand])).rowCount) {
+    return { ok: false, status: 409, message: `${brand} already has an account with us. Ask one of its owners to add you from the People tab, or reply to any email from us.` };
+  }
+  const user = (await db.query(
+    "insert into users (email, name) values ($1, $2) on conflict (email) do update set name = coalesce(users.name, excluded.name) returning id",
+    [email, name || null],
+  )).rows[0];
+  const sent = await sendToken(db, user.id, email, baseUrl, mailer, log, brand);
+  return sent
+    ? { ok: true, message: `We've sent a link and a code to ${email}. Use either within 15 minutes to finish setting up ${brand}.` }
+    : { ok: false, status: 400, message: `We've already sent ${email} several emails in the last 15 minutes. Use the newest one, or try again in 15 minutes.` };
+}
+
+/** Makes the brand a sign-up asked for, with the person as its owner, once their address is proven. */
+async function finishSignUp(db: Db, userId: string, brand: string | null): Promise<void> {
+  if (!brand) return;
+  const made = (await db.query("insert into brands (name) values ($1) on conflict (name) do nothing returning id", [brand])).rows[0];
+  // Someone else took the name while this email sat unopened. They sign in
+  // without a brand, and the home page tells them how to start again.
+  if (!made) return;
+  const u = (await db.query("update brands set contact_email = users.email, contact_name = users.name from users where brands.id = $1 and users.id = $2 returning users.email", [made.id, userId])).rows[0];
+  await db.query("insert into memberships (user_id, brand_id, role) values ($1, $2, 'owner')", [userId, made.id]);
+  await record(db, { userId, label: u.email }, { action: "brand_signed_up", brandId: made.id, summary: `${u.email} set up ${brand} and is its owner` });
 }
 
 export type SignInResult = { ok: true; sessionToken: string } | { ok: false; message: string };
@@ -54,10 +101,11 @@ export async function signInWithLink(db: Db, rawToken: unknown, userAgent: strin
   const t = (await db.query(
     `update sign_in_tokens set used_at = now()
       where link_hash = $1 and used_at is null and expires_at > now() and attempts < $2
-      returning user_id`,
+      returning user_id, sign_up_brand`,
     [hash(rawToken), MAX_CODE_ATTEMPTS],
   )).rows[0];
   if (!t) return { ok: false, message: LINK_DEAD };
+  await finishSignUp(db, t.user_id, t.sign_up_brand);
   return { ok: true, sessionToken: await openSession(db, t.user_id, userAgent) };
 }
 
@@ -70,7 +118,7 @@ export async function signInWithCode(db: Db, rawEmail: unknown, rawCode: unknown
   const user = (await db.query("select id from users where email = $1", [email])).rows[0];
   if (!user) return generic;
   const live = (await db.query(
-    "select id, code_hash, attempts from sign_in_tokens where user_id = $1 and used_at is null and expires_at > now() and attempts < $2",
+    "select id, code_hash, attempts, sign_up_brand from sign_in_tokens where user_id = $1 and used_at is null and expires_at > now() and attempts < $2",
     [user.id, MAX_CODE_ATTEMPTS],
   )).rows;
   const hit = live.find((t) => sameHash(t.code_hash, hash(`${user.id}:${code}`)));
@@ -85,6 +133,7 @@ export async function signInWithCode(db: Db, rawEmail: unknown, rawCode: unknown
   }
   const used = await db.query("update sign_in_tokens set used_at = now() where id = $1 and used_at is null", [hit.id]);
   if (!used.rowCount) return generic;
+  await finishSignUp(db, user.id, hit.sign_up_brand);
   return { ok: true, sessionToken: await openSession(db, user.id, userAgent) };
 }
 

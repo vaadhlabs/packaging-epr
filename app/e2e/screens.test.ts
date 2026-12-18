@@ -210,3 +210,42 @@ test("reports: a member downloads a state's file, and the download is on record"
   const activity = await call(`/api/app/brands/${brandId}/activity`, { cookie: owner });
   assert.ok(activity.body.events.some((e: { summary: string; actor: string }) => e.actor.includes(mem3) && /California supply report/.test(e.summary)));
 });
+
+let signedUp = "";
+let signedUpId = "";
+const founderEmail = `founder-${run}@example.test`;
+
+test("a brand sets itself up; the brand is only made once the address is proven", async () => {
+  const name = `Signed Up ${run}`;
+  const since = Date.now();
+  const start = await call("/api/auth/sign-up", { method: "POST", body: { brand: name, name: "Fran Founder", email: founderEmail } });
+  assert.equal(start.status, 200, JSON.stringify(start.body));
+  const before = await call("/api/app/brands", { cookie: staff });
+  assert.ok(!before.body.brands.some((b: { name: string }) => b.name === name), "no brand until the email is used");
+  const mail = await mailTo(founderEmail, since);
+  const code = new RegExp(`set up ${name} is (\\d{6})`).exec(mail.subject)![1];
+  const r = await call("/api/auth/code", { method: "POST", body: { email: founderEmail, code } });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  signedUp = r.cookie!;
+  const me = await call("/api/app/me", { cookie: signedUp });
+  assert.deepEqual(me.body.brands.map((b: { name: string; role: string }) => [b.name, b.role]), [[name, "owner"]]);
+  signedUpId = me.body.brands[0].id;
+  const taken = await call("/api/auth/sign-up", { method: "POST", body: { brand: name.toUpperCase(), email: `someone-${run}@example.test` } });
+  assert.equal(taken.status, 409);
+  assert.match(taken.body.message, /already has an account/);
+  const activity = await call(`/api/app/brands/${signedUpId}/activity`, { cookie: staff });
+  assert.ok(activity.body.events.some((e: { summary: string }) => e.summary === `${founderEmail} set up ${name} and is its owner`));
+});
+
+test("a brand staff add with an owner's email invites that owner", async () => {
+  const contact = `contact-${run}@example.test`;
+  const since = Date.now();
+  const b = await call("/api/app/brands", { method: "POST", cookie: staff, body: { name: `Staff Added ${run}`, contactName: "Cam Contact", contactEmail: contact } });
+  assert.equal(b.status, 200, JSON.stringify(b.body));
+  assert.match(b.body.message, /emailed .* to sign in as its owner/);
+  const invite = await mailTo(contact, since);
+  assert.match(invite.subject, /added you to the packaging filings/);
+  const c = await signInWithCode(contact);
+  const me = await call("/api/app/me", { cookie: c });
+  assert.deepEqual(me.body.brands.map((x: { id: string; role: string }) => [x.id, x.role]), [[b.body.id, "owner"]]);
+});
