@@ -4,7 +4,8 @@ import "../styles.css";
 import "./app.css";
 import { api, ApiError, day, go, type Me } from "./api.ts";
 import { LinkLanding, SignIn, Start } from "./sign-in.tsx";
-import { ActivityView, Estimate, PackagingView, People, Sales } from "./brand.tsx";
+import { ActivityView, Estimate, People, Sales } from "./brand.tsx";
+import { PackagingView } from "./packaging.tsx";
 import { BillingView } from "./billing.tsx";
 import { ReportsView } from "./reports.tsx";
 
@@ -167,7 +168,6 @@ function StaffBrands() {
         <div className="field"><label htmlFor="b-email">Owner's email</label><input id="b-email" type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} /></div>
         <button className="primary">Add</button>
       </form>
-      <p className="muted">Products, spec requests and categories are still set from the command line; see the README.</p>
     </>
   );
 }

@@ -249,3 +249,61 @@ test("a brand staff add with an owner's email invites that owner", async () => {
   const me = await call("/api/app/me", { cookie: c });
   assert.deepEqual(me.body.brands.map((x: { id: string; role: string }) => [x.id, x.role]), [[b.body.id, "owner"]]);
 });
+
+test("the new brand lists its products, asks a supplier, and links what comes back", async () => {
+  const base = `/api/app/brands/${signedUpId}`;
+  const shopify = readFileSync(new URL("../sample/quill-creek-shopify-orders.csv", import.meta.url), "utf8");
+  assert.equal((await call(`${base}/sales`, { method: "POST", cookie: signedUp, body: { fileName: "orders.csv", text: shopify } })).status, 200);
+  const before = await call(`${base}/packaging`, { cookie: signedUp });
+  const almond = before.body.unlisted.find((u: { code: string }) => u.code === "QC-AB-10");
+  assert.equal(almond?.name, "Almond Butter, 10 oz jar", "names come from the sales file");
+
+  const added = await call(`${base}/skus`, { method: "POST", cookie: signedUp, body: { text: "SKU, Name\nQC-AB-10, Almond Butter, 10 oz jar\nQC-PB-16\tPeanut Butter, 16 oz jar" } });
+  assert.equal(added.status, 200, JSON.stringify(added.body));
+  assert.equal(added.body.added, 2);
+
+  const supplierEmail = `jars-${run}@example.test`;
+  const since = Date.now();
+  const ask = await call(`${base}/spec-requests`, {
+    method: "POST", cookie: signedUp,
+    body: { supplier: `Jar Works ${run}`, email: supplierEmail, items: "10 oz glass jar\n63 mm metal lug lid", note: "Thanks!" },
+  });
+  assert.equal(ask.status, 200, JSON.stringify(ask.body));
+  const mail = await mailTo(supplierEmail, since);
+  assert.match(mail.subject, /needs the weight and material of packaging it buys from you/);
+  const token = /\/spec\/([A-Za-z0-9_-]+)/.exec(mail.text)![1];
+  assert.match(mail.text, /- 10 oz glass jar\r?\n- 63 mm metal lug lid/);
+
+  const form = await call(`/api/spec-requests/${token}`);
+  assert.equal(form.status, 200);
+  const sent = await call(`/api/spec-requests/${token}/components`, {
+    method: "POST",
+    body: {
+      name: "Pat Jars", email: supplierEmail,
+      components: [
+        { stockItem: "10 oz glass jar", supplierCode: "GJ-10", format: "jar", material: "glass", weightGrams: 210, recycledPct: 30, notes: "", shareScope: "requesting_brand" },
+        { stockItem: "63 mm metal lug lid", supplierCode: "", format: "lid", material: "steel", weightGrams: 9, recycledPct: 0, notes: "", shareScope: "any_buyer" },
+      ],
+    },
+  });
+  assert.equal(sent.status, 200, JSON.stringify(sent.body));
+
+  const after = await call(`${base}/packaging`, { cookie: signedUp });
+  assert.equal(after.body.waiting.length, 0);
+  const jar = after.body.specs.find((s: { item: string }) => s.item === "10 oz glass jar");
+  const lid = after.body.specs.find((s: { item: string }) => s.item === "63 mm metal lug lid");
+  for (const sp of [jar, lid]) {
+    const l = await call(`${base}/specs/${sp.id}/link`, { method: "POST", cookie: signedUp, body: { skus: ["QC-AB-10"], units: 1 } });
+    assert.equal(l.status, 200, JSON.stringify(l.body));
+  }
+  // Another brand's people can't touch this brand's specs, and can't tell it has any.
+  assert.equal((await call(`/api/app/brands/${brandId}/specs/${jar.id}/link`, { method: "POST", cookie: owner, body: { skus: ["QC-AB-10"] } })).status, 404);
+
+  const est = await call(base, { cookie: signedUp });
+  const ca = est.body.estimate.states.find((s: { state: string }) => s.state === "CA");
+  const lines = ca.lines.filter((l: { sku: string }) => l.sku === "QC-AB-10");
+  assert.deepEqual(lines.map((l: { component: string }) => l.component).sort(), ["10 oz glass jar", "63 mm metal lug lid"]);
+  const events = (await call(`${base}/activity`, { cookie: signedUp })).body.events.map((e: { summary: string }) => e.summary);
+  assert.ok(events.some((x: string) => x.startsWith(`Asked Jar Works ${run} for specs`)));
+  assert.ok(events.some((x: string) => x === `QC-AB-10 now uses 1 x "10 oz glass jar" (Jar Works ${run})`));
+});

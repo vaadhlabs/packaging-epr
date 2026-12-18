@@ -12,6 +12,8 @@ export interface OrderLine {
   orderedOn: string;
   /** The same order's number in another source, when the file says so. */
   linkedTo: { source: SalesSource; ref: string } | null;
+  /** The product's name as the file gives it, if it does. Only used to suggest a name for a SKU that isn't listed. */
+  productName?: string | null;
 }
 
 export interface SetAside {

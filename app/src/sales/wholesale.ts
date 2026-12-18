@@ -49,7 +49,7 @@ export function parseWholesaleOrders(text: string): ParsedSales {
   const at = {
     order: find(...COLUMNS.order), date: find(...COLUMNS.date), state: find(...COLUMNS.state), sku: find(...COLUMNS.sku),
     qty: find(...COLUMNS.qty), perCase: find("Units per case", "Case pack", "Pack size"), country: find("Country", "Ship-to country"),
-    shopify: find("Shopify order", "Shopify order number"),
+    shopify: find("Shopify order", "Shopify order number"), product: find("Product", "Product name", "Description", "Item"),
   };
   const missing = (Object.keys(COLUMNS) as (keyof typeof COLUMNS)[]).filter((k) => at[k] < 0).map((k) => `"${COLUMNS[k][0]}"`);
   if (missing.length) {
@@ -82,7 +82,7 @@ export function parseWholesaleOrders(text: string): ParsedSales {
     const shopify = cell(at.shopify);
     mergeLine(merged, {
       orderRef, sku, state: stateCode(cell(at.state)), country, quantity: qty, orderedOn,
-      linkedTo: shopify ? { source: "shopify", ref: shopify } : null,
+      linkedTo: shopify ? { source: "shopify", ref: shopify } : null, productName: cell(at.product) || null,
     });
   }
   return { lines: [...merged.values()], rowsRead, setAside: tally.list() };

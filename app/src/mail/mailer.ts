@@ -12,6 +12,8 @@ export interface Email {
   to: string;
   subject: string;
   text: string;
+  /** Where replies go, when that isn't us: a supplier answering a brand's request replies to the person who asked. */
+  replyTo?: string;
 }
 
 export interface Mailer {
@@ -30,10 +32,14 @@ export function mailerFromEnv(log: (msg: string) => void): Mailer {
 /** RFC 5321, plain: greeting, EHLO, MAIL, RCPT, DATA, QUIT. Each reply must be 2xx or 3xx. */
 export function sendSmtp(host: string, port: number, from: string, email: Email, timeoutMs = 10_000): Promise<void> {
   const address = (s: string) => /<([^>]+)>/.exec(s)?.[1] ?? s;
+  // Header values carry names people typed (a brand, a supplier). A line
+  // break in one would start a header of its own, so none survive.
+  const one = (s: string) => s.replace(/[\r\n]+/g, " ");
   const body = [
-    `From: ${from}`,
-    `To: ${email.to}`,
-    `Subject: ${email.subject}`,
+    `From: ${one(from)}`,
+    `To: ${one(email.to)}`,
+    ...(email.replyTo ? [`Reply-To: ${one(email.replyTo)}`] : []),
+    `Subject: ${one(email.subject)}`,
     `Date: ${new Date().toUTCString()}`,
     "MIME-Version: 1.0",
     "Content-Type: text/plain; charset=utf-8",
@@ -42,7 +48,7 @@ export function sendSmtp(host: string, port: number, from: string, email: Email,
     // A line that is just "." ends the message, so lines starting with one get a second.
     ...email.text.split(/\r?\n/).map((l) => (l.startsWith(".") ? `.${l}` : l)),
   ].join("\r\n");
-  const steps = ["EHLO localhost", `MAIL FROM:<${address(from)}>`, `RCPT TO:<${address(email.to)}>`, "DATA", `${body}\r\n.`, "QUIT"];
+  const steps = ["EHLO localhost", `MAIL FROM:<${address(from)}>`, `RCPT TO:<${one(address(email.to))}>`, "DATA", `${body}\r\n.`, "QUIT"];
 
   return new Promise((resolve, reject) => {
     const socket = connect(port, host);

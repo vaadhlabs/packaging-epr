@@ -79,18 +79,23 @@ No payment provider is connected, so nobody enters card details here. When an ow
 
 Connecting a provider later replaces the manual steps: the pay button opens its checkout, and its webhook records the payment. The request and record routes in `app/src/routes/app.ts` are where that goes.
 
-## Adding a brand that signs up
+## Products and spec requests
 
-Add the brand with its SKUs. A Shopify product export works as the SKU file: the SKU code in the first column, the product name in the second.
+A brand does this itself on its Packaging tab, and anyone in the brand can:
+
+- **Products.** Paste a list, one product a line: the SKU code, a comma or a tab, then the name. The first two columns of a spreadsheet paste straight in. A SKU in the sales files that isn't on the list is shown with the name the file gives it (Shopify's line item name, Amazon's product name), ready to add.
+- **Asking a supplier.** The supplier's name, their email and what the brand buys from them. We email them the link to the spec form, from us, with replies going to the person who asked. With no email, the page gives the link to send by hand. A request still open can be emailed again, or its link copied.
+- **Linking.** Each spec a supplier sent is listed with the products it's on. Pick a product and how many go on each one.
+
+A brand sees the specs from its own requests, and specs a supplier shared with any buyer from a supplier it has asked. A spec shared with one brand only is invisible to every other brand: asking to link it answers as if it didn't exist, without naming the brand it belongs to.
+
+The same things work from the command line, through the same rules (`app/src/packaging/actions.ts`), and land in the audit trail the same way:
 
 ```bash
 docker compose exec -T web npm run brand -- --name "Larch Hill Apothecary" --contact "Sam Okafor" --email sam@larchhill.example --skus-csv - < skus.csv
 ```
 
 Or name SKUs one at a time with `--sku "LH-BALM-2=Lip balm, 2 oz tin"`. Running it again adds new SKUs and renames changed ones; nothing gets deleted.
-
-
-Requests are created from the command line, so there's no admin screen to protect:
 
 ```bash
 docker compose exec web npm run request -- --brand "Quill Creek Provisions" --supplier "Coastal Closures" --email orders@coastalclosures.example --item "63 mm metal lug lid" --item "70 mm polypropylene lid"

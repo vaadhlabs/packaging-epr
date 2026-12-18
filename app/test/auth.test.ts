@@ -136,12 +136,14 @@ test("the SMTP client delivers to a plain mail server, escaping lines that start
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   const port = (server.address() as { port: number }).port;
-  await sendSmtp("127.0.0.1", port, "Packaging filings <filings@localhost>", { to: "dana@quillcreek.example", subject: "Hi", text: "line one\n.starts with a dot" });
+  await sendSmtp("127.0.0.1", port, "Packaging filings <filings@localhost>", { to: "dana@quillcreek.example", subject: "Hi from Brand\r\nBcc: x@evil.example", text: "line one\n.starts with a dot", replyTo: "sam@quillcreek.example" });
   server.close();
   assert.ok(received.includes("MAIL FROM:<filings@localhost>"));
   assert.ok(received.includes("RCPT TO:<dana@quillcreek.example>"));
   const message = received.find((r) => r.includes("Subject: Hi"))!;
   assert.match(message, /\r\n\.\.starts with a dot\r\n/);
+  assert.match(message, /\r\nSubject: Hi from Brand Bcc: x@evil\.example\r\n/, "a line break in a header can't start a new one");
+  assert.match(message, /\r\nReply-To: sam@quillcreek\.example\r\n/);
   assert.ok(received.includes("QUIT"));
 });
 

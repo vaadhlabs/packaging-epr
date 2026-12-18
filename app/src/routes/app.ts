@@ -23,7 +23,9 @@ import { salesEvent } from "../sales/import.ts";
 import { dollars, standing, toCents, type Payment } from "../billing/ledger.ts";
 import { REPORT_LAYOUT, supplyCsv, supplyReport } from "../reports/supply.ts";
 import { STATES, STATE_NAMES, type State } from "../fees/rate-data.ts";
-import { paymentReceived, paymentRequestedToOwner, paymentRequestedToStaff } from "../mail/messages.ts";
+import { paymentReceived, paymentRequestedToOwner, paymentRequestedToStaff, specRequestEmail } from "../mail/messages.ts";
+import { linkSpec, readSkuList, Refusal, removeSku, requestSpecs, saveSkus, unlinkSpec } from "../packaging/actions.ts";
+import { usableSpecs } from "../brand-specs.ts";
 
 export interface AppDeps {
   baseUrl: string;
@@ -194,7 +196,7 @@ export const APP_ROUTES: AppRoute[] = [
   },
   {
     method: "GET", url: "/api/app/brands/:brandId/packaging", access: "brand:read",
-    handler: async (req) => {
+    handler: async (req, _reply, _v, deps) => {
       const id = req.params.brandId;
       const skus = (await pool.query(
         `select k.code, k.name, c.stock_item, c.material, c.format, c.weight_grams, sc.units_per_sku, s.name as supplier
@@ -215,13 +217,100 @@ export const APP_ROUTES: AppRoute[] = [
         bySku.set(r.code, sku);
       }
       const waiting = (await pool.query(
-        `select s.name as supplier, r.items, r.sent_at, r.overdue_at is not null as overdue
+        `select r.id, s.name as supplier, s.contact_email as email, r.items, r.sent_at, r.emailed_at, r.overdue_at is not null as overdue,
+                $2 || '/spec/' || r.token as link
            from spec_requests r join suppliers s on s.id = r.supplier_id
           where r.brand_id = $1 and r.answered_at is null order by r.sent_at`,
+        [id, deps.baseUrl],
+      )).rows;
+      // SKUs in the sales files that aren't on the product list, most sold first.
+      const unlisted = (await pool.query(
+        `select l.sku_code as code, sum(l.quantity)::int as units, mode() within group (order by l.product_name) as name
+           from sales_lines l where l.brand_id = $1 and not exists (select 1 from skus k where k.brand_id = $1 and k.code = l.sku_code)
+          group by l.sku_code order by units desc, code limit 200`,
         [id],
       )).rows;
-      return { skus: [...bySku.values()], waiting };
+      const links = (await pool.query(
+        `select sc.component_id, k.code, sc.units_per_sku from sku_components sc join skus k on k.id = sc.sku_id where k.brand_id = $1 order by k.code`,
+        [id],
+      )).rows;
+      const own = (await brandName(id))!;
+      // Every spec this brand may use: its own suppliers' answers, and ones a
+      // supplier shared with any buyer from a request another brand sent.
+      const specs = (await usableSpecs(pool, id)).map((sp) => ({
+        id: sp.id, supplier: sp.supplier, item: sp.stockItem, supplierCode: sp.supplierCode,
+        material: label(MATERIALS, sp.material), kind: label(FORMATS, sp.format), grams: sp.weightGrams,
+        sharedFromAnotherBrand: sp.askedBy !== own, submittedAt: sp.submittedAt,
+        on: links.filter((l) => l.component_id === sp.id).map((l) => ({ code: l.code, units: l.units_per_sku })),
+      }));
+      return { skus: [...bySku.values()], waiting, unlisted, specs };
     },
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/skus", access: "brand:upload",
+    handler: (req, reply, v) => refusing(reply, async () => {
+      const b = req.body ?? {};
+      const list: [string, string][] = typeof b.text === "string"
+        ? readSkuList(b.text)
+        : Array.isArray(b.skus) ? b.skus.map((x: { code?: unknown; name?: unknown }) => [String(x?.code ?? ""), String(x?.name ?? "")] as [string, string]) : [];
+      const r = await withTransaction((c) => saveSkus(c, personActor(v), req.params.brandId, list));
+      const parts = [r.added && `${r.added} ${r.added === 1 ? "product" : "products"} added`, r.renamed && `${r.renamed} renamed`].filter(Boolean);
+      return { ...r, message: `${parts.length ? parts.join(", ") : "Nothing new: those are all on the list already"}. ${r.total} on the list in all.` };
+    }),
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/skus/remove", access: "brand:upload",
+    handler: (req, reply, v) => refusing(reply, async () => ({
+      message: await withTransaction((c) => removeSku(c, personActor(v), req.params.brandId, String(req.body?.code ?? ""))),
+    })),
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/spec-requests", access: "brand:upload",
+    handler: (req, reply, v, deps) => refusing(reply, async () => {
+      const brandId = req.params.brandId;
+      const made = await withTransaction((c) => requestSpecs(c, personActor(v), brandId, {
+        supplier: req.body?.supplier, email: req.body?.email, items: req.body?.items, note: req.body?.note,
+      }, deps.baseUrl));
+      if (!made.to) return { link: made.link, message: `Saved. We have no email for ${made.supplier}, so send them this link yourself.` };
+      await emailRequest(deps, brandId, made.id, v);
+      return { link: made.link, message: `We've emailed ${made.supplier} at ${made.to}. Replies come to you.` };
+    }),
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/spec-requests/:requestId/email", access: "brand:upload",
+    handler: async (req, reply, v, deps) => {
+      const { brandId, requestId } = req.params;
+      if (!UUID.test(requestId)) return reply.code(404).send({ message: "That request isn't one of this brand's." });
+      const to = str(req.body?.email);
+      if (to && !normaliseEmail(to)) return reply.code(400).send({ message: `"${to}" doesn't look like an email address.` });
+      const r = (await pool.query(
+        "select r.supplier_id, r.answered_at from spec_requests r where r.id = $1 and r.brand_id = $2", [requestId, brandId],
+      )).rows[0];
+      if (!r) return reply.code(404).send({ message: "That request isn't one of this brand's." });
+      if (r.answered_at) return reply.code(409).send({ message: "They've already answered this one." });
+      if (to) await pool.query("update suppliers set contact_email = $2 where id = $1", [r.supplier_id, normaliseEmail(to)]);
+      const sent = await emailRequest(deps, brandId, requestId, v);
+      if (!sent) return reply.code(400).send({ message: "We have no email for this supplier. Enter one and send it again." });
+      return { message: `Sent again to ${sent}.` };
+    },
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/specs/:componentId/link", access: "brand:upload",
+    handler: (req, reply, v) => refusing(reply, async () => {
+      const { brandId, componentId } = req.params;
+      if (!UUID.test(componentId)) throw new Refusal("That spec isn't one this brand can use.", 404);
+      const codes = Array.isArray(req.body?.skus) ? (req.body.skus as unknown[]).map(String) : [];
+      const lines = await withTransaction((c) => linkSpec(c, personActor(v), brandId, componentId, codes, Number(req.body?.units ?? 1)));
+      return { message: lines.join(". ") + "." };
+    }),
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/specs/:componentId/unlink", access: "brand:upload",
+    handler: (req, reply, v) => refusing(reply, async () => {
+      const { brandId, componentId } = req.params;
+      if (!UUID.test(componentId)) throw new Refusal("That spec isn't one this brand can use.", 404);
+      return { message: await withTransaction((c) => unlinkSpec(c, personActor(v), brandId, componentId, String(req.body?.sku ?? ""))) };
+    }),
   },
   {
     method: "GET", url: "/api/app/brands/:brandId/activity", access: "brand:read",
@@ -442,6 +531,35 @@ export const APP_ROUTES: AppRoute[] = [
     },
   },
 ];
+
+/** Runs a change, turning a Refusal into its message and status. */
+async function refusing(reply: FastifyReply, run: () => Promise<unknown>): Promise<unknown> {
+  try {
+    return await run();
+  } catch (err) {
+    if (err instanceof Refusal) return reply.code(err.status).send({ message: err.message });
+    throw err;
+  }
+}
+
+/** Emails a supplier the link to an open request, from the person who asked. Returns the address, or null if there's none. */
+async function emailRequest(deps: AppDeps, brandId: string, requestId: string, v: Viewer): Promise<string | null> {
+  const r = (await pool.query(
+    `select r.token, r.items, r.note, s.contact_email, b.name as brand, u.name as asker_name, u.email as asker_email, u.is_staff as asker_staff
+       from spec_requests r join suppliers s on s.id = r.supplier_id join brands b on b.id = r.brand_id
+       left join users u on u.id = coalesce(r.requested_by, $3)
+      where r.id = $1 and r.brand_id = $2`,
+    [requestId, brandId, v.userId],
+  )).rows[0];
+  if (!r?.contact_email) return null;
+  // The person at the brand who asked gets the replies. A request staff made
+  // for the brand, or one from the command line resent by staff, comes from us.
+  const asker = r.asker_email && !r.asker_staff ? { name: r.asker_name, email: r.asker_email } : null;
+  await deps.mailer.send(specRequestEmail(r.contact_email, r.brand, asker, r.items, r.note, `${deps.baseUrl}/spec/${r.token}`));
+  await pool.query("update spec_requests set emailed_at = now() where id = $1", [requestId]);
+  await record(pool, personActor(v), { action: "spec_request_emailed", brandId, summary: `Emailed the spec request to ${r.contact_email}`, details: { requestId } });
+  return r.contact_email;
+}
 
 async function ownerCount(c: { query: typeof pool.query }, brandId: string): Promise<number> {
   return (await c.query("select count(*)::int as n from memberships where brand_id = $1 and role = 'owner'", [brandId])).rows[0].n;

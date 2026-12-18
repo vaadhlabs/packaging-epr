@@ -184,56 +184,6 @@ export function Sales({ brandId }: { brandId: string }) {
   );
 }
 
-interface Packaging {
-  skus: { code: string; name: string; components: { item: string; supplier: string; material: string; kind: string; grams: number; perSku: number }[] }[];
-  waiting: { supplier: string; items: string[]; sent_at: string; overdue: boolean }[];
-}
-
-export function PackagingView({ brandId }: { brandId: string }) {
-  const [data, error] = useLoad<Packaging>(`/api/app/brands/${brandId}/packaging`);
-  if (error) return <Failed message={error} />;
-  if (!data) return <Loading />;
-  return (
-    <>
-      <h1>Products and their packaging</h1>
-      <p className="lede">Each product's packaging, as its suppliers described it. A product with nothing listed adds nothing to the fee until its specs come in.</p>
-      {data.waiting.length > 0 && (
-        <>
-          <h2>Waiting on suppliers</h2>
-          <table>
-            <thead><tr><th>Supplier</th><th>What we asked for</th><th>Asked</th></tr></thead>
-            <tbody>
-              {data.waiting.map((w, i) => (
-                <tr key={i}>
-                  <td>{w.supplier}</td>
-                  <td>{w.items.join("; ")}</td>
-                  <td className="date">{day(w.sent_at)}{w.overdue && <><br /><span className="muted">over three weeks; we're chasing</span></>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
-      )}
-      <h2>Products</h2>
-      <table>
-        <thead><tr><th>Product</th><th>Packaging</th><th>Material</th><th>Weight</th></tr></thead>
-        <tbody>
-          {data.skus.map((s) => s.components.length === 0 ? (
-            <tr key={s.code}><td>{s.name}<br /><span className="muted">{s.code}</span></td><td colSpan={3} className="muted">No packaging on file yet</td></tr>
-          ) : s.components.map((c, i) => (
-            <tr key={s.code + i}>
-              <td>{i === 0 && <>{s.name}<br /><span className="muted">{s.code}</span></>}</td>
-              <td>{c.perSku > 1 ? `${c.perSku} × ` : ""}{c.item}<br /><span className="muted">{c.kind}, from {c.supplier}</span></td>
-              <td>{c.material}</td>
-              <td className="num">{c.grams} g</td>
-            </tr>
-          )))}
-        </tbody>
-      </table>
-    </>
-  );
-}
-
 interface Person { id: string; email: string; name: string | null; role: "owner" | "member"; last_sign_in_at: string | null; added_by: string | null }
 
 export function People({ brandId, me }: { brandId: string; me: Me }) {

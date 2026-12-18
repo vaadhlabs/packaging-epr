@@ -34,6 +34,28 @@ export function signUpEmail(to: string, brand: string, link: string, code: strin
   };
 }
 
+/** To a supplier, on a brand's behalf. Replies go to the person at the brand who asked. */
+export function specRequestEmail(to: string, brand: string, asker: { name: string | null; email: string } | null, items: string[], note: string | null, link: string): Email {
+  const who = asker ? `${asker.name ?? asker.email} at ${brand}` : brand;
+  return {
+    to,
+    replyTo: asker?.email,
+    subject: `${brand} needs the weight and material of packaging it buys from you`,
+    text: [
+      `${who} asked us to get these details from you. California, Colorado and Oregon charge brands a fee on the packaging they sell into those states, worked out from each item's weight and material. ${brand} buys these from you:`,
+      "",
+      ...items.map((i) => `- ${i}`),
+      ...(note ? ["", note] : []),
+      "",
+      `Enter the weight and material of each one here. It takes a few minutes and you don't need an account:`,
+      "",
+      link,
+      "",
+      `For each item you choose whether only ${brand} may use your figures, or any brand that buys the same item from you. Questions about the items themselves: reply to this email and it goes to ${asker ? asker.name ?? asker.email : brand}.`,
+    ].join("\n"),
+  };
+}
+
 export function inviteEmail(to: string, inviter: string, brand: string, role: "owner" | "member", signInUrl: string): Email {
   const can = role === "owner"
     ? "You'll see what each state's packaging fee is likely to be, upload sales files, and add or remove the people who can see it."

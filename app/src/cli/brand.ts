@@ -9,6 +9,7 @@ import { parseArgs } from "node:util";
 import { pool, withTransaction } from "../db.ts";
 import { commandLineActor, record } from "../audit.ts";
 import { parseCsv } from "../csv.ts";
+import { saveSkus } from "../packaging/actions.ts";
 
 const { values } = parseArgs({
   options: {
@@ -53,21 +54,12 @@ const result = await withTransaction(async (c) => {
     [values.name!.trim(), values.contact ?? null, values.email ?? null],
   );
   const id = brand.rows[0].id;
-  let added = 0;
-  for (const [code, name] of skus) {
-    const r = await c.query(
-      `insert into skus (brand_id, code, name) values ($1, $2, $3)
-       on conflict (brand_id, code) do update set name = excluded.name returning (xmax = 0) as created`,
-      [id, code, name],
-    );
-    if (r.rows[0].created) added++;
+  if (brand.rows[0].created) {
+    await record(c, commandLineActor(values.by), { action: "brand_added", brandId: id, summary: `Added ${values.name!.trim()}` });
   }
-  const total = (await c.query("select count(*)::int as n from skus where brand_id = $1", [id])).rows[0].n;
-  await record(c, commandLineActor(values.by), {
-    action: brand.rows[0].created ? "brand_added" : "brand_updated", brandId: id,
-    summary: `${brand.rows[0].created ? "Added" : "Updated"} ${values.name!.trim()}: ${added} new SKUs, ${skus.length - added} renamed or unchanged`,
-    details: { skus: skus.map(([code]) => code) },
-  });
+  const saved = skus.length ? await saveSkus(c, commandLineActor(values.by), id, skus) : null;
+  const total = saved?.total ?? (await c.query("select count(*)::int as n from skus where brand_id = $1", [id])).rows[0].n;
+  const added = saved?.added ?? 0;
   return { created: brand.rows[0].created as boolean, added, updated: skus.length - added, total };
 });
 

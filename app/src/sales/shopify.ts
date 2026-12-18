@@ -35,7 +35,7 @@ export function parseShopifyOrders(text: string): ParsedSales {
     );
   }
   const at = {
-    name: col("Name"), created: col("Created at"), qty: col("Lineitem quantity"), sku: col("Lineitem sku"),
+    name: col("Name"), created: col("Created at"), qty: col("Lineitem quantity"), sku: col("Lineitem sku"), product: col("Lineitem name"),
     province: col("Shipping Province"), country: col("Shipping Country"), cancelled: col("Cancelled at"),
     notes: col("Notes"), attributes: col("Note Attributes"), tags: col("Tags"),
   };
@@ -68,7 +68,7 @@ export function parseShopifyOrders(text: string): ParsedSales {
 
     mergeLine(merged, {
       orderRef, sku, state: stateCode(order.province), country, quantity: qty, orderedOn,
-      linkedTo: order.amazon ? { source: "amazon", ref: order.amazon } : null,
+      linkedTo: order.amazon ? { source: "amazon", ref: order.amazon } : null, productName: cell(at.product) || null,
     });
   }
 

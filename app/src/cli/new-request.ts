@@ -2,10 +2,11 @@
 //   npm run request -w app -- --brand "Quill Creek Provisions" --supplier "Coastal Closures" \
 //     --email orders@coastalclosures.example --item "63 mm metal lug lid" --item "70 mm PP lid" [--note "..."]
 // The brand must already exist. The supplier is added if it's new.
-import { randomBytes } from "node:crypto";
 import { parseArgs } from "node:util";
 import { pool, withTransaction } from "../db.ts";
-import { commandLineActor, record } from "../audit.ts";
+import { commandLineActor } from "../audit.ts";
+import { findBrand } from "../brand-specs.ts";
+import { requestSpecs } from "../packaging/actions.ts";
 
 const { values } = parseArgs({
   options: {
@@ -25,33 +26,13 @@ if (!values.brand || !values.supplier || !values.item?.length) {
 
 const base = (process.env.PUBLIC_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
-const link = await withTransaction(async (c) => {
-  const brand = await c.query("select id from brands where name = $1", [values.brand]);
-  if (!brand.rowCount) {
-    const known = (await c.query("select name from brands order by name")).rows.map((r) => r.name);
-    throw new Error(`No brand called "${values.brand}". Brands on file: ${known.join(", ") || "none yet"}.`);
-  }
-  const supplier = await c.query(
-    `insert into suppliers (name, contact_email) values ($1, $2)
-     on conflict (name) do update set contact_email = coalesce(excluded.contact_email, suppliers.contact_email)
-     returning id`,
-    [values.supplier, values.email ?? null],
-  );
-  const token = randomBytes(18).toString("base64url");
-  await c.query(
-    "insert into spec_requests (token, brand_id, supplier_id, items, note) values ($1, $2, $3, $4, $5)",
-    [token, brand.rows[0].id, supplier.rows[0].id, values.item, values.note ?? null],
-  );
-  await record(c, commandLineActor(values.by), {
-    action: "spec_requested", brandId: brand.rows[0].id,
-    summary: `Asked ${values.supplier} for specs: ${values.item!.join("; ")}`,
-    details: { supplier: values.supplier, items: values.item },
-  });
-  return `${base}/spec/${token}`;
+const made = await withTransaction(async (c) => {
+  const brand = await findBrand(c, values.brand!);
+  return requestSpecs(c, commandLineActor(values.by), brand.id, { supplier: values.supplier, email: values.email ?? "", items: values.item, note: values.note }, base);
 }).catch((err) => {
   console.error(err.message);
   process.exit(1);
 });
 
-console.log(`Send ${values.supplier} this link:\n${link}`);
+console.log(`Send ${made.supplier} this link:\n${made.link}\n(The brand's Packaging tab can email it to them instead.)`);
 await pool.end();

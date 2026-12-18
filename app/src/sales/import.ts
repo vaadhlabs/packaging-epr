@@ -37,10 +37,10 @@ export async function importSales(
 
   for (const l of parsed.lines) {
     const r = await c.query(
-      `insert into sales_lines (brand_id, import_id, source, order_ref, sku_code, ship_state, ship_country, quantity, ordered_on, linked_source, linked_ref)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+      `insert into sales_lines (brand_id, import_id, source, order_ref, sku_code, ship_state, ship_country, quantity, ordered_on, linked_source, linked_ref, product_name)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
        on conflict (brand_id, source, order_ref, sku_code, ship_state) do nothing`,
-      [brandId, importId, source, l.orderRef, l.sku, l.state, l.country, l.quantity, l.orderedOn, l.linkedTo?.source ?? null, l.linkedTo?.ref ?? null],
+      [brandId, importId, source, l.orderRef, l.sku, l.state, l.country, l.quantity, l.orderedOn, l.linkedTo?.source ?? null, l.linkedTo?.ref ?? null, l.productName?.slice(0, 200) ?? null],
     );
     if (r.rowCount) { added++; continue; }
     alreadyCounted++;

@@ -39,7 +39,7 @@ export function parseAmazonOrders(text: string): ParsedSales {
   }
   const at = {
     id: find("amazon-order-id", "order-id"), merchant: find("merchant-order-id"), date: find("purchase-date"),
-    status: find("order-status"), item: find("item-status"), sku: find("sku"),
+    status: find("order-status"), item: find("item-status"), sku: find("sku"), product: find("product-name"),
     qty: find("quantity", "quantity-purchased", "quantity-shipped"), state: find("ship-state"), country: find("ship-country"),
   };
 
@@ -66,7 +66,7 @@ export function parseAmazonOrders(text: string): ParsedSales {
     const merchant = cell(at.merchant);
     mergeLine(merged, {
       orderRef, sku, state: stateCode(cell(at.state)), country, quantity: qty, orderedOn,
-      linkedTo: merchant && merchant !== orderRef ? { source: "shopify", ref: merchant } : null,
+      linkedTo: merchant && merchant !== orderRef ? { source: "shopify", ref: merchant } : null, productName: cell(at.product) || null,
     });
   }
   return { lines: [...merged.values()], rowsRead, setAside: tally.list() };
