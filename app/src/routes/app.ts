@@ -18,6 +18,8 @@ import { parseAmazonOrders } from "../sales/amazon.ts";
 import { parseWholesaleOrders } from "../sales/wholesale.ts";
 import { importSales } from "../sales/import.ts";
 import { FORMATS, MATERIALS } from "../shared/spec-options.ts";
+import { personActor, record } from "../audit.ts";
+import { salesEvent } from "../sales/import.ts";
 
 export interface AppDeps {
   baseUrl: string;
@@ -67,22 +69,27 @@ export const APP_ROUTES: AppRoute[] = [
                 (select count(*)::int from skus where brand_id = b.id) as skus,
                 (select count(*)::int from memberships where brand_id = b.id) as people,
                 (select count(*)::int from spec_requests where brand_id = b.id and answered_at is null) as open_requests,
-                (select max(imported_at) from sales_imports where brand_id = b.id) as last_import
+                (select max(imported_at) from sales_imports where brand_id = b.id) as last_import,
+                (select count(*)::int from alerts where brand_id = b.id and resolved_at is null) as open_alerts
            from brands b order by b.name`,
       )).rows,
     }),
   },
   {
     method: "POST", url: "/api/app/brands", access: "staff",
-    handler: async (req, reply) => {
+    handler: async (req, reply, v) => {
       const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
       if (!name) return reply.code(400).send({ message: "Give the brand's name as it trades." });
-      const r = await pool.query(
-        "insert into brands (name, contact_name, contact_email) values ($1, $2, $3) on conflict (name) do nothing returning id, name",
-        [name, str(req.body?.contactName), normaliseEmail(req.body?.contactEmail)],
-      );
-      if (!r.rowCount) return reply.code(409).send({ message: `${name} is already on file.` });
-      return r.rows[0];
+      const created = await withTransaction(async (c) => {
+        const r = await c.query(
+          "insert into brands (name, contact_name, contact_email) values ($1, $2, $3) on conflict (name) do nothing returning id, name",
+          [name, str(req.body?.contactName), normaliseEmail(req.body?.contactEmail)],
+        );
+        if (r.rowCount) await record(c, personActor(v), { action: "brand_added", brandId: r.rows[0].id, summary: `Added ${name}` });
+        return r.rows[0] ?? null;
+      });
+      if (!created) return reply.code(409).send({ message: `${name} is already on file.` });
+      return created;
     },
   },
   {
@@ -131,7 +138,11 @@ export const APP_ROUTES: AppRoute[] = [
       } catch (err) {
         return reply.code(400).send({ message: (err as Error).message });
       }
-      const result = await withTransaction((c) => importSales(c, req.params.brandId, source, fileName, parsed, v.userId));
+      const result = await withTransaction(async (c) => {
+        const r = await importSales(c, req.params.brandId, source, fileName, parsed, v.userId);
+        await record(c, personActor(v), salesEvent(req.params.brandId, SOURCE_NAMES[source], fileName, r));
+        return r;
+      });
       return { source: SOURCE_NAMES[source], rowsRead: parsed.rowsRead, ...result };
     },
   },
@@ -165,6 +176,21 @@ export const APP_ROUTES: AppRoute[] = [
       )).rows;
       return { skus: [...bySku.values()], waiting };
     },
+  },
+  {
+    method: "GET", url: "/api/app/brands/:brandId/activity", access: "brand:read",
+    handler: async (req, _reply, v) => ({
+      // Staff see every open alert; the brand's own people see the ones meant for them.
+      alerts: (await pool.query(
+        `select kind, audience, message, opened_at from alerts
+          where brand_id = $1 and resolved_at is null and ($2 or audience = 'brand') order by opened_at desc`,
+        [req.params.brandId, v.isStaff],
+      )).rows,
+      events: (await pool.query(
+        "select at, actor, action, summary from audit_events where brand_id = $1 order by at desc, id desc limit 200",
+        [req.params.brandId],
+      )).rows,
+    }),
   },
   {
     method: "GET", url: "/api/app/brands/:brandId/people", access: "brand:read",
@@ -203,6 +229,13 @@ export const APP_ROUTES: AppRoute[] = [
            on conflict (user_id, brand_id) do update set role = excluded.role`,
           [user.id, brandId, role, v.userId],
         );
+        if (prior?.role !== role) {
+          await record(c, personActor(v), {
+            action: prior ? "role_changed" : "person_added", brandId,
+            summary: prior ? `${email} is now ${role === "owner" ? "an owner" : "a member"} (was ${prior.role})` : `Added ${email} as ${role === "owner" ? "an owner" : "a member"}`,
+            details: { userId: user.id, role, was: prior?.role ?? null },
+          });
+        }
         return { prior: prior?.role ?? null };
       });
       if ("refused" in outcome) return reply.code(409).send({ message: outcome.refused });
@@ -215,7 +248,7 @@ export const APP_ROUTES: AppRoute[] = [
   },
   {
     method: "DELETE", url: "/api/app/brands/:brandId/people/:userId", access: "brand:people",
-    handler: async (req, reply) => {
+    handler: async (req, reply, v) => {
       const { brandId, userId } = req.params;
       if (!UUID.test(userId)) return reply.code(404).send({ message: "That person isn't part of this brand." });
       const result = await withTransaction(async (c) => {
@@ -223,6 +256,8 @@ export const APP_ROUTES: AppRoute[] = [
         if (!m) return "missing";
         if (m.role === "owner" && (await ownerCount(c, brandId)) === 1) return "last-owner";
         await c.query("delete from memberships where user_id = $1 and brand_id = $2", [userId, brandId]);
+        const who = (await c.query("select email from users where id = $1", [userId])).rows[0]?.email ?? "someone";
+        await record(c, personActor(v), { action: "person_removed", brandId, summary: `Removed ${who} (was ${m.role === "owner" ? "an owner" : "a member"})`, details: { userId } });
         return "removed";
       });
       if (result === "missing") return reply.code(404).send({ message: "That person isn't part of this brand." });

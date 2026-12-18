@@ -105,6 +105,9 @@ export interface StateEstimate {
   gaps: string[];
   /** The gaps that are whole SKUs with no packaging, which have no line of their own. */
   skuGaps: string[];
+  /** The same SKUs, as data: sold here but not on the brand's list, or with no packaging linked. */
+  unknownSkus: { sku: string; units: number }[];
+  unpackedSkus: { sku: string; name: string; units: number }[];
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -129,10 +132,14 @@ export function estimateState(
   const lines: FeeLine[] = [];
   const gaps: string[] = [];
   const skuGaps: string[] = [];
+  const unknownSkus: StateEstimate["unknownSkus"] = [];
+  const unpackedSkus: StateEstimate["unpackedSkus"] = [];
 
   for (const s of sold) {
     const comps = packaging.get(s.sku) ?? [];
     if (comps.length === 0) {
+      if (s.name === null) unknownSkus.push({ sku: s.sku, units: s.units });
+      else unpackedSkus.push({ sku: s.sku, name: s.name, units: s.units });
       skuGaps.push(
         s.name === null
           ? `${count(s.units)} units of ${s.sku} were shipped here, but ${s.sku} isn't one of the brand's SKUs. Add it, or check the SKU in the sales file.`
@@ -198,7 +205,7 @@ export function estimateState(
   const priced = lines.filter((l) => l.fee !== null);
   const perPoundTotal = round2(priced.reduce((t, l) => t + (l.fee ?? 0), 0));
   const { flat, flatNote } = flatFee(pounds, tiers);
-  return { state, lines, pounds: round3(pounds), poundsPriced: round3(priced.reduce((t, l) => t + l.pounds, 0)), perPoundTotal, flat, flatNote, gaps, skuGaps };
+  return { state, lines, pounds: round3(pounds), poundsPriced: round3(priced.reduce((t, l) => t + l.pounds, 0)), perPoundTotal, flat, flatNote, gaps, skuGaps, unknownSkus, unpackedSkus };
 }
 
 /**

@@ -11,6 +11,7 @@ import { problemsWith, type SpecRequestView, type SpecSubmission } from "./share
 import { mailerFromEnv } from "./mail/mailer.ts";
 import { registerAuth, sameOriginOnly } from "./routes/auth.ts";
 import { registerApp } from "./routes/app.ts";
+import { record, supplierActor } from "./audit.ts";
 
 const port = Number(process.env.PORT ?? 3000);
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
@@ -110,6 +111,12 @@ app.post<{ Params: { token: string }; Body: SpecSubmission }>("/api/spec-request
       );
     }
     await c.query("update spec_requests set answered_at = coalesce(answered_at, now()), overdue_at = null where id = $1", [found.id]);
+    const brandId = (await c.query("select brand_id from spec_requests where id = $1", [found.id])).rows[0].brand_id;
+    await record(c, supplierActor(body.name.trim(), body.email.trim(), found.supplier), {
+      action: "spec_submitted", brandId,
+      summary: `${found.supplier} sent specs: ${body.components.map((x) => `${x.stockItem.trim()}, ${x.weightGrams} g`).join("; ")}`,
+      details: { requestId: found.id, components: body.components.map((x) => ({ item: x.stockItem.trim(), material: x.material, grams: x.weightGrams, shareScope: x.shareScope })) },
+    });
   });
   req.log.info({ request: found.id, count: body.components.length }, "spec saved");
   const { id: _id, supplierId: _s, ...view } = (await loadRequest(req.params.token))!;

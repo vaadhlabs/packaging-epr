@@ -306,3 +306,41 @@ export function People({ brandId, me }: { brandId: string; me: Me }) {
     </>
   );
 }
+
+interface Activity {
+  alerts: { kind: string; audience: "brand" | "staff"; message: string; opened_at: string }[];
+  events: { at: string; actor: string; action: string; summary: string }[];
+}
+
+export function ActivityView({ brandId, isStaff }: { brandId: string; isStaff: boolean }) {
+  const [data, error] = useLoad<Activity>(`/api/app/brands/${brandId}/activity`);
+  if (error) return <Failed message={error} />;
+  if (!data) return <Loading />;
+  const time = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return (
+    <>
+      <h1>Activity</h1>
+      <h2>Needs attention</h2>
+      {data.alerts.length === 0 ? <p className="muted">Nothing right now.</p> : (
+        <ul>
+          {data.alerts.map((a, i) => (
+            <li key={i}>{a.message} <span className="muted">Since {day(a.opened_at)}{isStaff && a.audience === "staff" ? ", for our staff" : ""}.</span></li>
+          ))}
+        </ul>
+      )}
+      <p className="muted">Each of these closes by itself once it's dealt with. Owners get an email when a new one opens.</p>
+      <h2>Every change, newest first</h2>
+      <p className="muted">Who uploaded what, who was added or removed, what suppliers sent and every decision about this brand's packaging. Nothing here can be edited or deleted.</p>
+      {data.events.length === 0 ? <p className="muted">Nothing yet.</p> : (
+        <table>
+          <thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead>
+          <tbody>
+            {data.events.map((e, i) => (
+              <tr key={i}><td className="date">{time(e.at)}</td><td>{e.actor}</td><td>{e.summary}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  );
+}

@@ -32,3 +32,21 @@ export function inviteEmail(to: string, inviter: string, brand: string, role: "o
     ].join("\n"),
   };
 }
+
+export function alertDigest(to: string, alerts: { brand: string; message: string }[], appUrl: string): Email {
+  const brands = [...new Set(alerts.map((a) => a.brand))];
+  const subject = brands.length === 1
+    ? `${alerts.length === 1 ? "1 thing needs" : `${alerts.length} things need`} attention for ${brands[0]}`
+    : `${alerts.length} things need attention across ${brands.length} brands`;
+  const body: string[] = [];
+  for (const b of brands) {
+    if (brands.length > 1) body.push(b, "");
+    for (const a of alerts.filter((x) => x.brand === b)) body.push(`- ${a.message}`);
+    body.push("");
+  }
+  return {
+    to,
+    subject,
+    text: [...body, `Each one closes by itself once it's dealt with. See them all at ${appUrl}.`].join("\n"),
+  };
+}

@@ -63,3 +63,12 @@ export async function importSales(
   );
   return { importId, added, alreadyCounted, linked, changedSinceFirstImport: changed, setAside: parsed.setAside, unknownSkus };
 }
+
+/** The audit record for an import, the same from the screens and the command line. */
+export function salesEvent(brandId: string, sourceName: string, fileName: string | null, r: ImportResult) {
+  return {
+    action: "sales_imported", brandId,
+    summary: `Imported a ${sourceName} file${fileName ? ` (${fileName})` : ""}: ${r.added} order lines added, ${r.alreadyCounted} already on file`,
+    details: { importId: r.importId, added: r.added, alreadyCounted: r.alreadyCounted, setAside: r.setAside, unknownSkus: r.unknownSkus },
+  };
+}

@@ -9,6 +9,7 @@
 // apply to every brand that uses the spec; a picked category is per state.
 import { parseArgs } from "node:util";
 import { pool, withTransaction } from "../db.ts";
+import { commandLineActor, record } from "../audit.ts";
 import { placeComponent } from "../fees/categories.ts";
 import { categoryKeys, STATE_NAMES, STATES, type State } from "../fees/rate-data.ts";
 import { FORMATS, MATERIALS, type Format, type Material } from "../shared/spec-options.ts";
@@ -45,8 +46,9 @@ try {
   const lines = await withTransaction(async (c) => {
     const prefix = values.component!.trim().toLowerCase();
     const found = await c.query(
-      `select c.id, c.stock_item, c.material, c.format, c.weight_grams, s.name as supplier
-         from components c join suppliers s on s.id = c.supplier_id where c.id::text like $1 || '%'`,
+      `select c.id, c.stock_item, c.material, c.format, c.weight_grams, s.name as supplier, r.brand_id
+         from components c join suppliers s on s.id = c.supplier_id left join spec_requests r on r.id = c.request_id
+        where c.id::text like $1 || '%'`,
       [prefix],
     );
     if (found.rowCount === 0) fail(`No component's id starts with "${prefix}". Run npm run specs to see the ids.`);
@@ -67,7 +69,12 @@ try {
            set_by = $4, note = coalesce($5, component_facts.note), set_at = now()`,
         [comp.id, small ?? null, clear ?? null, values.by!.trim(), values.note ?? null],
       );
-      out.push(`Recorded for "${comp.stock_item}": ${[small !== undefined && `small format ${small ? "yes" : "no"}`, clear !== undefined && `clear ${clear ? "yes" : "no"}`].filter(Boolean).join(", ")}.`);
+      const said = [small !== undefined && `small format ${small ? "yes" : "no"}`, clear !== undefined && `clear ${clear ? "yes" : "no"}`].filter(Boolean).join(", ");
+      out.push(`Recorded for "${comp.stock_item}": ${said}.`);
+      await record(c, commandLineActor(values.by), {
+        action: "component_facts_set", brandId: comp.brand_id, summary: `"${comp.stock_item}" (${comp.supplier}): ${said}`,
+        details: { componentId: comp.id, small, clear, note: values.note ?? null },
+      });
     }
 
     if (values.category || values["clear-category"]) {
@@ -76,6 +83,10 @@ try {
       if (values["clear-category"]) {
         await c.query("delete from component_categories where component_id = $1 and state = $2", [comp.id, state]);
         out.push(`Removed the picked ${STATE_NAMES[state]} category. The rules decide it again.`);
+        await record(c, commandLineActor(values.by), {
+          action: "category_cleared", brandId: comp.brand_id, summary: `"${comp.stock_item}": ${STATE_NAMES[state]} category left to the rules again`,
+          details: { componentId: comp.id, state },
+        });
       } else {
         const keys = categoryKeys(state);
         const key = keys.has(values.category!) ? values.category! : keys.has(values.category!.toUpperCase()) ? values.category!.toUpperCase() : null;
@@ -87,6 +98,11 @@ try {
           [comp.id, state, key, values.reason!.trim(), values.by!.trim()],
         );
         out.push(`${STATE_NAMES[state]}: "${comp.stock_item}" is now ${key}, ${keys.get(key!)}.`);
+        await record(c, commandLineActor(values.by), {
+          action: "category_picked", brandId: comp.brand_id,
+          summary: `"${comp.stock_item}": ${STATE_NAMES[state]} category ${key}, ${keys.get(key!)}. ${values.reason!.trim()}`,
+          details: { componentId: comp.id, state, category: key, reason: values.reason!.trim() },
+        });
       }
     }
 

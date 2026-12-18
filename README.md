@@ -45,6 +45,18 @@ docker compose exec web npm run staff -- --email you@yourdomain.com --name "Your
 
 Locally, email goes to the mail catcher and never leaves the machine. Sending real email needs a provider, which hasn't been chosen; the mail code in `app/src/mail/mailer.ts` says where the sender goes.
 
+## What changed, and what needs attention
+
+Every change lands in an audit trail in the same transaction as the change itself: sign-ins, people added or removed, sales files imported, spec requests sent, what suppliers sent through their links, packaging linked to products, category picks and order matches. The database refuses to change or delete a row of it, for us as much as anyone. Each brand's Activity tab shows its history, newest first. The commands that change things take `--by "Name"` so the record says who ran them; without it, the record says the command line. Nothing is ever removed from the trail. How long it must be kept is a question for counsel.
+
+The worker also keeps a list of what needs attention, and opens or closes each item itself as things change, so nobody dismisses anything by hand:
+
+- **For the brand:** sales with a SKU that isn't on its product list, and no sales uploaded for the year by 15 January.
+- **For both of us:** the 31 May report coming up while the figure still has gaps, with warnings at 60, 30, 14 and 7 days.
+- **For our staff only:** a supplier more than three weeks late, a component no rule can place, a product sold with no packaging on file, and a pair of orders that might be one.
+
+Each round, the worker emails what's new: one email per person, listing everything, never one per alert. A brand's owners get the brand's alerts and staff get everything. Members see alerts on the Activity tab but aren't emailed. Choosing who gets what is a later setting. The 15 January date and the warning days are placeholders in `app/src/alerts/rules.ts`.
+
 ## Adding a brand that signs up
 
 Add the brand with its SKUs. A Shopify product export works as the SKU file: the SKU code in the first column, the product name in the second.

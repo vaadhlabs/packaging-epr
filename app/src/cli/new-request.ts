@@ -5,6 +5,7 @@
 import { randomBytes } from "node:crypto";
 import { parseArgs } from "node:util";
 import { pool, withTransaction } from "../db.ts";
+import { commandLineActor, record } from "../audit.ts";
 
 const { values } = parseArgs({
   options: {
@@ -13,6 +14,7 @@ const { values } = parseArgs({
     email: { type: "string" },
     item: { type: "string", multiple: true },
     note: { type: "string" },
+    by: { type: "string" },
   },
 });
 
@@ -40,6 +42,11 @@ const link = await withTransaction(async (c) => {
     "insert into spec_requests (token, brand_id, supplier_id, items, note) values ($1, $2, $3, $4, $5)",
     [token, brand.rows[0].id, supplier.rows[0].id, values.item, values.note ?? null],
   );
+  await record(c, commandLineActor(values.by), {
+    action: "spec_requested", brandId: brand.rows[0].id,
+    summary: `Asked ${values.supplier} for specs: ${values.item!.join("; ")}`,
+    details: { supplier: values.supplier, items: values.item },
+  });
   return `${base}/spec/${token}`;
 }).catch((err) => {
   console.error(err.message);

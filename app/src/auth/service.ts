@@ -8,6 +8,7 @@ import type pg from "pg";
 import type { Mailer } from "../mail/mailer.ts";
 import { signInEmail } from "../mail/messages.ts";
 import type { Role, Viewer } from "./policy.ts";
+import { record } from "../audit.ts";
 import {
   hash, MAX_CODE_ATTEMPTS, MAX_SIGN_IN_EMAILS, newCode, newToken, normaliseCode, normaliseEmail, sameHash,
   SESSION_DAYS, SIGN_IN_MINUTES,
@@ -76,7 +77,10 @@ export async function signInWithCode(db: Db, rawEmail: unknown, rawCode: unknown
   if (!hit) {
     if (live.length) await db.query("update sign_in_tokens set attempts = attempts + 1 where id = any($1)", [live.map((t) => t.id)]);
     const left = Math.max(0, ...live.map((t) => MAX_CODE_ATTEMPTS - t.attempts - 1));
-    if (live.length && left === 0) return { ok: false, message: "Too many wrong codes, so that email's code has stopped working. Ask for a new one below." };
+    if (live.length && left === 0) {
+      await record(db, { userId: user.id, label: email }, { action: "sign_in_code_locked", summary: `Five wrong codes for ${email}, so that email's code stopped working` });
+      return { ok: false, message: "Too many wrong codes, so that email's code has stopped working. Ask for a new one below." };
+    }
     return generic;
   }
   const used = await db.query("update sign_in_tokens set used_at = now() where id = $1 and used_at is null", [hit.id]);
@@ -90,7 +94,8 @@ async function openSession(db: Db, userId: string, userAgent: string | undefined
     `insert into sessions (user_id, token_hash, expires_at, user_agent) values ($1, $2, now() + make_interval(days => $3), $4)`,
     [userId, hash(token), SESSION_DAYS, userAgent?.slice(0, 300) ?? null],
   );
-  await db.query("update users set last_sign_in_at = now() where id = $1", [userId]);
+  const u = (await db.query("update users set last_sign_in_at = now() where id = $1 returning email", [userId])).rows[0];
+  await record(db, { userId, label: u.email }, { action: "signed_in", summary: `${u.email} signed in` });
   return token;
 }
 
@@ -114,5 +119,11 @@ export async function viewerFor(db: Db, sessionToken: string | null): Promise<Vi
 }
 
 export async function endSession(db: Db, sessionToken: string | null): Promise<void> {
-  if (sessionToken) await db.query("update sessions set ended_at = now() where token_hash = $1 and ended_at is null", [hash(sessionToken)]);
+  if (!sessionToken) return;
+  const ended = (await db.query(
+    `update sessions s set ended_at = now() from users u
+      where s.token_hash = $1 and s.ended_at is null and u.id = s.user_id returning u.id, u.email`,
+    [hash(sessionToken)],
+  )).rows[0];
+  if (ended) await record(db, { userId: ended.id, label: ended.email }, { action: "signed_out", summary: `${ended.email} signed out` });
 }

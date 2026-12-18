@@ -5,6 +5,7 @@
 //   npm run match -- --brand "Brand" --order "Wholesale INV-2051" --with "Shopify #1004" --separate --by "Raj" --reason "Two pallets, two invoices"
 import { parseArgs } from "node:util";
 import { pool, withTransaction } from "../db.ts";
+import { commandLineActor, record } from "../audit.ts";
 import { findBrand } from "../brand-specs.ts";
 import { sameRef, SOURCE_NAMES, type SalesSource } from "../sales/common.ts";
 
@@ -43,6 +44,11 @@ try {
       [brand.id, a.source, a.ref, b.source, b.ref, values.same, values.reason!.trim(), values.by!.trim()],
     );
     const name = (o: { source: SalesSource; ref: string }) => `${SOURCE_NAMES[o.source]} ${o.ref}`;
+    await record(c, commandLineActor(values.by), {
+      action: values.same ? "orders_matched" : "orders_kept_apart", brandId: brand.id,
+      summary: `${name(a)} and ${name(b)} ${values.same ? "are one order" : "are separate orders"}: ${values.reason!.trim()}`,
+      details: { a, b, same: values.same },
+    });
     return values.same
       ? `${name(a)} and ${name(b)} are now one order for ${brand.name}, counted once at the larger quantity.`
       : `${name(a)} and ${name(b)} are now separate orders for ${brand.name}, both counted, and won't be listed again.`;

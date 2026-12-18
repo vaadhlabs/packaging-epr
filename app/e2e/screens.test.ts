@@ -110,6 +110,12 @@ test("the owner adds a member, who can read and upload but not manage people", a
   assert.equal(people.status, 403);
   assert.match(people.body.message, /Only the brand's owners/);
   assert.equal((await call("/api/app/brands", { cookie: member })).status, 403);
+  const activity = await call(`/api/app/brands/${brandId}/activity`, { cookie: owner });
+  assert.equal(activity.status, 200);
+  const summaries = activity.body.events.map((e: { summary: string }) => e.summary);
+  assert.ok(summaries.some((x: string) => /^Imported a Shopify file \(orders\.csv\)/.test(x)), summaries.join(" | "));
+  assert.ok(summaries.includes(`Added ${memberEmail} as a member`));
+  assert.ok(activity.body.alerts.every((a: { audience: string }) => a.audience === "brand"), "owners never see staff alerts");
   const csv = await call(`/api/app/brands/${brandId}/estimate.csv`, { cookie: member });
   assert.equal(csv.status, 200);
   assert.match(csv.body, /^State,SKU,Product/);

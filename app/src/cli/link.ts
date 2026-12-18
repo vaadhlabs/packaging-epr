@@ -5,6 +5,7 @@
 // only with another brand can't be linked: ask the supplier for one instead.
 import { parseArgs } from "node:util";
 import { pool, withTransaction } from "../db.ts";
+import { commandLineActor, record } from "../audit.ts";
 import { findBrand, usableSpecs } from "../brand-specs.ts";
 
 const { values } = parseArgs({
@@ -14,6 +15,7 @@ const { values } = parseArgs({
     sku: { type: "string", multiple: true },
     units: { type: "string", default: "1" },
     remove: { type: "boolean", default: false },
+    by: { type: "string" },
   },
 });
 
@@ -52,6 +54,12 @@ try {
       if (values.remove) {
         const r = await c.query("delete from sku_components where sku_id = $1 and component_id = $2", [sku.rows[0].id, comp.id]);
         out.push(r.rowCount ? `Took "${comp.stock_item}" off ${code}.` : `"${comp.stock_item}" wasn't on ${code}.`);
+        if (r.rowCount) {
+          await record(c, commandLineActor(values.by), {
+            action: "packaging_unlinked", brandId: brand.id, summary: `Took "${comp.stock_item}" (${comp.supplier}) off ${code}`,
+            details: { componentId: comp.id, sku: code },
+          });
+        }
       } else {
         await c.query(
           `insert into sku_components (sku_id, component_id, units_per_sku) values ($1, $2, $3)
@@ -59,6 +67,10 @@ try {
           [sku.rows[0].id, comp.id, units],
         );
         out.push(`${code} (${sku.rows[0].name}) now uses ${units} x "${comp.stock_item}", supplied by ${comp.supplier}`);
+        await record(c, commandLineActor(values.by), {
+          action: "packaging_linked", brandId: brand.id, summary: `${code} now uses ${units} x "${comp.stock_item}" (${comp.supplier})`,
+          details: { componentId: comp.id, sku: code, units },
+        });
       }
     }
     return out;

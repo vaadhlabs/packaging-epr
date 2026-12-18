@@ -1,7 +1,13 @@
-// The worker has one job during the test: start the three-week clock on every
-// spec request and flag the ones suppliers haven't answered, so we know whom
-// to chase. The test's pass mark is specs back within three weeks.
+// The worker does two things each round. It flags spec requests suppliers
+// haven't answered in three weeks, so we know whom to chase. Then it brings
+// the alerts up to date for every brand and emails what's new
+// (alerts/run.ts).
 import { pool } from "./db.ts";
+import { runAlerts } from "./alerts/run.ts";
+import { mailerFromEnv } from "./mail/mailer.ts";
+
+const mailer = mailerFromEnv((m) => console.log(`worker: ${m}`));
+const baseUrl = (process.env.PUBLIC_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 const everySeconds = Number(process.env.WORKER_INTERVAL_SECONDS ?? 600);
 const overdueDays = Number(process.env.SPEC_OVERDUE_DAYS ?? 21);
@@ -31,6 +37,8 @@ async function loop() {
   while (!stopping) {
     try {
       await flagOverdue();
+      const a = await runAlerts(pool, mailer, baseUrl);
+      if (a.opened || a.resolved || a.emailed) console.log(`worker: ${a.opened} alerts opened, ${a.resolved} closed, ${a.emailed} emails sent`);
     } catch (err) {
       console.error("worker: check failed, trying again next round", err);
     }
@@ -41,5 +49,5 @@ async function loop() {
 const stop = async () => { stopping = true; await pool.end(); process.exit(0); };
 process.on("SIGTERM", stop);
 process.on("SIGINT", stop);
-console.log(`worker: checking spec requests every ${everySeconds}s`);
+console.log(`worker: checking spec requests and alerts every ${everySeconds}s`);
 await loop();

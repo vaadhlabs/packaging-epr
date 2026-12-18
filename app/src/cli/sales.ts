@@ -14,10 +14,11 @@ import { findBrand } from "../brand-specs.ts";
 import { parseShopifyOrders } from "../sales/shopify.ts";
 import { parseAmazonOrders } from "../sales/amazon.ts";
 import { parseWholesaleOrders } from "../sales/wholesale.ts";
-import { importSales } from "../sales/import.ts";
+import { importSales, salesEvent } from "../sales/import.ts";
+import { commandLineActor, record } from "../audit.ts";
 import { detectSource, SOURCE_NAMES, type ParsedSales, type SalesSource } from "../sales/common.ts";
 
-const { values } = parseArgs({ options: { brand: { type: "string" }, file: { type: "string" }, source: { type: "string" } } });
+const { values } = parseArgs({ options: { brand: { type: "string" }, file: { type: "string" }, source: { type: "string" }, by: { type: "string" } } });
 if (!values.brand || !values.file) {
   console.error('Usage: npm run sales -- --brand "Brand" --file orders.csv [--source shopify|amazon|wholesale]   (--file - reads stdin)');
   process.exit(1);
@@ -38,7 +39,10 @@ try {
   const parsed = READERS[source](text);
   const result = await withTransaction(async (c) => {
     const brand = await findBrand(c, values.brand!);
-    return { brand, ...(await importSales(c, brand.id, source, values.file === "-" ? null : basename(values.file!), parsed)) };
+    const fileName = values.file === "-" ? null : basename(values.file!);
+    const r = await importSales(c, brand.id, source, fileName, parsed);
+    await record(c, commandLineActor(values.by), salesEvent(brand.id, SOURCE_NAMES[source], fileName, r));
+    return { brand, ...r };
   });
 
   const out = [

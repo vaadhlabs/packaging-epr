@@ -4,7 +4,7 @@ import "../styles.css";
 import "./app.css";
 import { api, ApiError, day, go, type Me } from "./api.ts";
 import { LinkLanding, SignIn } from "./sign-in.tsx";
-import { Estimate, PackagingView, People, Sales } from "./brand.tsx";
+import { ActivityView, Estimate, PackagingView, People, Sales } from "./brand.tsx";
 
 function usePath() {
   const [path, setPath] = useState(location.pathname);
@@ -45,7 +45,7 @@ function SignedIn({ path }: { path: string }) {
     await api("/api/auth/sign-out", { method: "POST", body: {} }).catch(() => undefined);
     go("/sign-in");
   };
-  const m = /^\/app\/brands\/([0-9a-f-]{36})(?:\/(sales|packaging|people))?\/?$/.exec(path);
+  const m = /^\/app\/brands\/([0-9a-f-]{36})(?:\/(sales|packaging|people|activity))?\/?$/.exec(path);
   const brand = m ? me.brands.find((b) => b.id === m[1]) : undefined;
 
   let body: React.ReactNode;
@@ -62,11 +62,13 @@ function SignedIn({ path }: { path: string }) {
           <A to={`${base}/sales`} current={tab === "sales"}>Sales files</A>
           <A to={`${base}/packaging`} current={tab === "packaging"}>Packaging</A>
           <A to={`${base}/people`} current={tab === "people"}>People</A>
+          <A to={`${base}/activity`} current={tab === "activity"}>Activity</A>
         </nav>
         {tab === "estimate" && <Estimate brandId={brand.id} />}
         {tab === "sales" && <Sales brandId={brand.id} />}
         {tab === "packaging" && <PackagingView brandId={brand.id} />}
         {tab === "people" && <People brandId={brand.id} me={me} />}
+        {tab === "activity" && <ActivityView brandId={brand.id} isStaff={me.isStaff} />}
       </>
     );
   } else body = <p className="problems">There's no page at this address. <A to="/app">Go to your brands</A>.</p>;
@@ -104,7 +106,7 @@ function Home({ me }: { me: Me }) {
   );
 }
 
-interface BrandRow { id: string; name: string; contact_name: string | null; contact_email: string | null; skus: number; people: number; open_requests: number; last_import: string | null }
+interface BrandRow { id: string; name: string; contact_name: string | null; contact_email: string | null; skus: number; people: number; open_requests: number; open_alerts: number; last_import: string | null }
 
 function StaffBrands() {
   const [rows, setRows] = useState<BrandRow[] | null>(null);
@@ -133,7 +135,7 @@ function StaffBrands() {
       {message && <p className={message.ok ? "saved" : "problems"} role="status">{message.text}</p>}
       {rows && (
         <table>
-          <thead><tr><th>Brand</th><th>Contact</th><th>Products</th><th>People</th><th>Specs out</th><th>Last sales file</th></tr></thead>
+          <thead><tr><th>Brand</th><th>Contact</th><th>Products</th><th>People</th><th>Specs out</th><th>Needs attention</th><th>Last sales file</th></tr></thead>
           <tbody>
             {rows.map((b) => (
               <tr key={b.id}>
@@ -142,6 +144,7 @@ function StaffBrands() {
                 <td className="num">{b.skus}</td>
                 <td className="num">{b.people}</td>
                 <td className="num">{b.open_requests}</td>
+                <td className="num">{b.open_alerts ? <A to={`/app/brands/${b.id}/activity`}>{b.open_alerts}</A> : 0}</td>
                 <td>{b.last_import ? day(b.last_import) : <span className="muted">None yet</span>}</td>
               </tr>
             ))}

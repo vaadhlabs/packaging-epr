@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { pool, withTransaction } from "../db.ts";
+import { commandLineActor, record } from "../audit.ts";
 import { parseCsv } from "../csv.ts";
 
 const { values } = parseArgs({
@@ -16,6 +17,7 @@ const { values } = parseArgs({
     email: { type: "string" },
     sku: { type: "string", multiple: true },
     "skus-csv": { type: "string" },
+    by: { type: "string" },
   },
 });
 
@@ -61,6 +63,11 @@ const result = await withTransaction(async (c) => {
     if (r.rows[0].created) added++;
   }
   const total = (await c.query("select count(*)::int as n from skus where brand_id = $1", [id])).rows[0].n;
+  await record(c, commandLineActor(values.by), {
+    action: brand.rows[0].created ? "brand_added" : "brand_updated", brandId: id,
+    summary: `${brand.rows[0].created ? "Added" : "Updated"} ${values.name!.trim()}: ${added} new SKUs, ${skus.length - added} renamed or unchanged`,
+    details: { skus: skus.map(([code]) => code) },
+  });
   return { created: brand.rows[0].created as boolean, added, updated: skus.length - added, total };
 });
 
