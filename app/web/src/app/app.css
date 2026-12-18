@@ -19,3 +19,4 @@ nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--
 .inline-form .field { margin: 0; }
 td button.quiet { padding: 4px 10px; font-size: 14px; }
 .code-input { font-size: 22px; letter-spacing: 0.2em; max-width: 220px; }
+.spaced { margin-top: 24px; }

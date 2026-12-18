@@ -20,6 +20,8 @@ import { importSales } from "../sales/import.ts";
 import { FORMATS, MATERIALS } from "../shared/spec-options.ts";
 import { personActor, record } from "../audit.ts";
 import { salesEvent } from "../sales/import.ts";
+import { dollars, standing, toCents, type Payment } from "../billing/ledger.ts";
+import { paymentReceived, paymentRequestedToOwner, paymentRequestedToStaff } from "../mail/messages.ts";
 
 export interface AppDeps {
   baseUrl: string;
@@ -38,6 +40,12 @@ export interface AppRoute {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const FORBIDDEN: Partial<Record<Access, string>> = {
+  staff: "Only our staff can open this.",
+  "brand:staff": "Only our staff can do this.",
+  "brand:people": "Only the brand's owners can change who has access.",
+  "brand:owner": "Only the brand's owners can do this.",
+};
 const NO_BRAND = "There's no brand here that you can see. If someone invited you, sign in with the address their email went to.";
 const label = (list: readonly (readonly [string, string])[], k: string) => list.find(([key]) => key === k)?.[1] ?? k;
 const READERS: Record<SalesSource, (text: string) => ParsedSales> = {
@@ -46,6 +54,23 @@ const READERS: Record<SalesSource, (text: string) => ParsedSales> = {
 
 async function brandName(id: string): Promise<string | null> {
   return (await pool.query("select name from brands where id = $1", [id])).rows[0]?.name ?? null;
+}
+
+async function billingFor(brandId: string) {
+  const q = (await pool.query("select price_cents, deposit_cents, note, set_by, set_at from quotes where brand_id = $1", [brandId])).rows[0];
+  const payments = (await pool.query(
+    `select p.id, p.kind, p.amount_cents, p.status, p.method, p.reference, p.requested_at, p.paid_at, p.recorded_by,
+            coalesce(u.name, u.email) as requested_by
+       from payments p left join users u on u.id = p.requested_by where p.brand_id = $1 order by p.requested_at`,
+    [brandId],
+  )).rows;
+  const quote = q ? { priceCents: q.price_cents, depositCents: q.deposit_cents, note: q.note, setBy: q.set_by, setAt: q.set_at } : null;
+  const ledger = payments.map((p): Payment => ({ kind: p.kind, amountCents: p.amount_cents, status: p.status }));
+  return { quote, payments, standing: standing(quote, ledger) };
+}
+
+async function ownerEmails(brandId: string): Promise<string[]> {
+  return (await pool.query("select u.email from memberships m join users u on u.id = m.user_id where m.brand_id = $1 and m.role = 'owner'", [brandId])).rows.map((r) => r.email);
 }
 
 export const APP_ROUTES: AppRoute[] = [
@@ -193,6 +218,109 @@ export const APP_ROUTES: AppRoute[] = [
     }),
   },
   {
+    method: "GET", url: "/api/app/brands/:brandId/billing", access: "brand:read",
+    handler: async (req, _reply, v) => ({
+      ...(await billingFor(req.params.brandId)),
+      // The pay button is for the brand's owners; staff record money instead.
+      canPay: v.roles.get(req.params.brandId) === "owner",
+      canRecord: v.isStaff,
+    }),
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/billing/request", access: "brand:owner",
+    handler: async (req, reply, v, deps) => {
+      const brandId = req.params.brandId;
+      const brand = (await brandName(brandId))!;
+      const { standing: s } = await billingFor(brandId);
+      if (!s) return reply.code(409).send({ message: "We haven't set a price for this brand yet. We'll be in touch with one." });
+      if (s.openRequest) return reply.code(409).send({ message: "You've already asked for a payment link. We'll email it to you." });
+      if (!s.next) return reply.code(409).send({ message: "There's nothing to pay right now." });
+      const next = s.next;
+      await withTransaction(async (c) => {
+        await c.query(
+          "insert into payments (brand_id, kind, amount_cents, status, requested_by) values ($1, $2, $3, 'requested', $4)",
+          [brandId, next.kind, next.amountCents, v.userId],
+        );
+        await record(c, personActor(v), { action: "payment_requested", brandId, summary: `Asked to pay the ${dollars(next.amountCents)} ${next.kind}` });
+      });
+      const staff = (await pool.query("select email from users where is_staff")).rows.map((r) => r.email as string);
+      const url = `${deps.baseUrl}/app/brands/${brandId}/billing`;
+      for (const s of staff) await deps.mailer.send(paymentRequestedToStaff(s, v.name ?? v.email, v.email, brand, next.kind, next.amountCents, url));
+      await deps.mailer.send(paymentRequestedToOwner(v.email, brand, next.kind, next.amountCents));
+      return { message: `Thanks. We'll email you a link to pay the ${dollars(next.amountCents)}.` };
+    },
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/billing/quote", access: "brand:staff",
+    handler: async (req, reply, v) => {
+      const price = toCents(req.body?.price);
+      const deposit = req.body?.deposit === "" || req.body?.deposit === undefined ? 0 : toCents(req.body?.deposit);
+      if (!price) return reply.code(400).send({ message: "Enter the price in dollars, like 1500." });
+      if (deposit === null || deposit > price) return reply.code(400).send({ message: "Enter a deposit no bigger than the price, or leave it empty for none." });
+      const brandId = req.params.brandId;
+      await withTransaction(async (c) => {
+        await c.query(
+          `insert into quotes (brand_id, price_cents, deposit_cents, note, set_by) values ($1, $2, $3, $4, $5)
+           on conflict (brand_id) do update set price_cents = $2, deposit_cents = $3, note = $4, set_by = $5, set_at = now()`,
+          [brandId, price, deposit, str(req.body?.note), personActor(v).label],
+        );
+        await record(c, personActor(v), { action: "price_set", brandId, summary: `Price set to ${dollars(price)}, with a ${dollars(deposit)} deposit` });
+      });
+      return { message: `Price set to ${dollars(price)}, with a ${dollars(deposit)} deposit.` };
+    },
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/billing/payments", access: "brand:staff",
+    handler: async (req, reply, v, deps) => {
+      const brandId = req.params.brandId;
+      const kind = ["deposit", "balance", "refund"].includes(String(req.body?.kind)) ? (req.body!.kind as "deposit" | "balance" | "refund") : null;
+      const amount = toCents(req.body?.amount);
+      const method = str(req.body?.method);
+      if (!kind) return reply.code(400).send({ message: "Choose whether this is the deposit, the rest of the fee, or a refund." });
+      if (!amount) return reply.code(400).send({ message: "Enter the amount in dollars." });
+      if (!method) return reply.code(400).send({ message: "Say how it was paid, like \"card, by payment link\" or \"bank transfer\"." });
+      const brand = (await brandName(brandId))!;
+      await withTransaction(async (c) => {
+        // Settle the open request for the same kind, if there is one; otherwise this is money that came in unasked.
+        const open = kind === "refund" ? null : (await c.query(
+          "select id from payments where brand_id = $1 and kind = $2 and status = 'requested' order by requested_at limit 1 for update", [brandId, kind],
+        )).rows[0];
+        if (open) {
+          await c.query(
+            "update payments set status = 'paid', amount_cents = $2, method = $3, reference = $4, recorded_by = $5, paid_at = now() where id = $1",
+            [open.id, amount, method, str(req.body?.reference), personActor(v).label],
+          );
+        } else {
+          await c.query(
+            `insert into payments (brand_id, kind, amount_cents, status, method, reference, recorded_by, paid_at)
+             values ($1, $2, $3, 'paid', $4, $5, $6, now())`,
+            [brandId, kind, amount, method, str(req.body?.reference), personActor(v).label],
+          );
+        }
+        await record(c, personActor(v), {
+          action: kind === "refund" ? "refund_recorded" : "payment_recorded", brandId,
+          summary: `${kind === "refund" ? "Refunded" : "Received"} ${dollars(amount)} (${kind === "balance" ? "rest of the fee" : kind}), ${method}`,
+        });
+      });
+      const after = (await billingFor(brandId)).standing;
+      for (const o of await ownerEmails(brandId)) await deps.mailer.send(paymentReceived(o, brand, kind, amount, after?.dueCents ?? 0));
+      return { message: `${kind === "refund" ? "Refund" : "Payment"} of ${dollars(amount)} recorded. The owners have been emailed.` };
+    },
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/billing/payments/:paymentId/cancel", access: "brand:staff",
+    handler: async (req, reply, v) => {
+      const { brandId, paymentId } = req.params;
+      if (!UUID.test(paymentId)) return reply.code(404).send({ message: "That payment request isn't open." });
+      const done = await withTransaction(async (c) => {
+        const r = await c.query("update payments set status = 'cancelled' where id = $1 and brand_id = $2 and status = 'requested' returning amount_cents, kind", [paymentId, brandId]);
+        if (r.rowCount) await record(c, personActor(v), { action: "payment_request_cancelled", brandId, summary: `Cancelled the request to pay ${dollars(r.rows[0].amount_cents)} (${r.rows[0].kind})` });
+        return r.rowCount;
+      });
+      return done ? { message: "Request cancelled." } : reply.code(404).send({ message: "That payment request isn't open." });
+    },
+  },
+  {
     method: "GET", url: "/api/app/brands/:brandId/people", access: "brand:read",
     handler: async (req, _reply, v) => ({
       canManage: decide(v, "brand:people", req.params.brandId) === "allow",
@@ -292,9 +420,7 @@ export function registerApp(app: FastifyInstance, deps: AppDeps) {
         const verdict = decide(viewer, route.access, brandId);
         if (verdict === "not-found") return reply.code(404).send({ message: NO_BRAND });
         if (verdict === "forbidden") {
-          return reply.code(403).send({
-            message: route.access === "staff" ? "Only our staff can open this." : "Only the brand's owners can change who has access.",
-          });
+          return reply.code(403).send({ message: FORBIDDEN[route.access] ?? "You don't have access to this." });
         }
         return route.handler(req as Req, reply, viewer, deps);
       },

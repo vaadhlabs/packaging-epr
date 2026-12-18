@@ -32,6 +32,12 @@ test("who may do what, for every rule", () => {
     ["brand:people", owner, B1, "allow"],
     ["brand:people", member, B1, "forbidden"],
     ["brand:people", owner, B2, "not-found"],
+    ["brand:owner", owner, B1, "allow"],
+    ["brand:owner", member, B1, "forbidden"],
+    ["brand:owner", staff, B2, "allow"],
+    ["brand:staff", staff, B1, "allow"],
+    ["brand:staff", owner, B1, "forbidden"],
+    ["brand:staff", stranger, B1, "not-found"],
   ];
   for (const [access, v, brand, want] of table) assert.equal(decide(v, access, brand), want, `${access} ${brand} staff=${v.isStaff} roles=${[...v.roles]}`);
 });
@@ -54,7 +60,7 @@ test("every signed-in route names its rule, and a route about a brand checks the
   assert.ok(APP_ROUTES.length >= 10);
   for (const r of APP_ROUTES) {
     assert.ok(r.url.startsWith("/api/app/"), r.url);
-    assert.ok(["signed-in", "staff", "brand:read", "brand:upload", "brand:people"].includes(r.access), r.url);
+    assert.ok(["signed-in", "staff", "brand:read", "brand:upload", "brand:people", "brand:owner", "brand:staff"].includes(r.access), r.url);
     const aboutBrand = r.url.includes(":brandId");
     assert.equal(aboutBrand, r.access.startsWith("brand:"), `${r.method} ${r.url} has access ${r.access}`);
     if (r.method !== "GET") assert.notEqual(r.access, "brand:read", `${r.method} ${r.url} changes something, so read access isn't enough`);

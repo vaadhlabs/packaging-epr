@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, ApiError, day, money, num, STATE_NAMES, type EstimateView, type Me, type StateView } from "./api.ts";
 
-function useLoad<T>(path: string, deps: unknown[] = []): [T | null, string | null, () => void] {
+export function useLoad<T>(path: string, deps: unknown[] = []): [T | null, string | null, () => void] {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [n, setN] = useState(0);
@@ -12,8 +12,8 @@ function useLoad<T>(path: string, deps: unknown[] = []): [T | null, string | nul
   return [data, error, () => setN((x) => x + 1)];
 }
 
-const Failed = ({ message }: { message: string }) => <p className="problems" role="alert">{message}</p>;
-const Loading = () => <p className="muted">Loading…</p>;
+export const Failed = ({ message }: { message: string }) => <p className="problems" role="alert">{message}</p>;
+export const Loading = () => <p className="muted">Loading…</p>;
 
 export function Estimate({ brandId }: { brandId: string }) {
   const [data, error] = useLoad<{ name: string; estimate: EstimateView }>(`/api/app/brands/${brandId}`);

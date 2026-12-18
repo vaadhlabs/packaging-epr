@@ -57,6 +57,14 @@ The worker also keeps a list of what needs attention, and opens or closes each i
 
 Each round, the worker emails what's new: one email per person, listing everything, never one per alert. A brand's owners get the brand's alerts and staff get everything. Members see alerts on the Activity tab but aren't emailed. Choosing who gets what is a later setting. The 15 January date and the warning days are placeholders in `app/src/alerts/rules.ts`.
 
+## Billing
+
+Each brand pays a fixed price for all three states, set per brand on its Billing tab by our staff, with a deposit that counts toward it and comes back if we can't file. The test quotes two prices, so there's no default.
+
+No payment provider is connected, so nobody enters card details here. When an owner presses the pay button, our staff get an email asking them to send that owner a payment link, and the owner gets a note saying one is coming. When the money lands, staff record it on the same tab, with how it was paid and a reference, and the owners get a receipt by email. Refunds are recorded the same way. Members can see billing but can't ask to pay.
+
+Connecting a provider later replaces the manual steps: the pay button opens its checkout, and its webhook records the payment. The request and record routes in `app/src/routes/app.ts` are where that goes.
+
 ## Adding a brand that signs up
 
 Add the brand with its SKUs. A Shopify product export works as the SKU file: the SKU code in the first column, the product name in the second.
@@ -191,4 +199,4 @@ The rules live in `checker/src/rules.ts`. When you change one, re-read the sourc
 
 ## Not here yet, on purpose
 
-No billing, audit trail, alerts or filing, and no real email sending. Products, spec requests, categories and "maybe counted twice" pairs are still set from the command line; the screens show them. Reports still go to CAA by hand through its portal. Apart from the static checker, nothing is deployed, and there is no pipeline.
+No filing, no real email sending and no payment provider. Products, spec requests, categories and "maybe counted twice" pairs are still set from the command line; the screens show them. Reports still go to CAA by hand through its portal. Apart from the static checker, nothing is deployed, and there is no pipeline.

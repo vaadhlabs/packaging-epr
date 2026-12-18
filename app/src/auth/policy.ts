@@ -7,8 +7,12 @@
 //   owner         one brand: everything, including inviting and removing people
 //   member        one brand: read it and upload sales
 //   anyone else   nothing; a brand they can't see answers as if it didn't exist
+//
+// The brand rules: brand:read and brand:upload for any member, brand:people
+// and brand:owner for owners (people management, paying), brand:staff for
+// our staff only (setting a brand's price, recording money received).
 
-export type Access = "signed-in" | "staff" | "brand:read" | "brand:upload" | "brand:people";
+export type Access = "signed-in" | "staff" | "brand:read" | "brand:upload" | "brand:people" | "brand:owner" | "brand:staff";
 export type Role = "owner" | "member";
 
 export interface Viewer {
@@ -29,7 +33,8 @@ export function decide(viewer: Viewer, access: Access, brandId?: string): Verdic
   const role = brandId ? viewer.roles.get(brandId) : undefined;
   // Not a member: the brand might as well not exist, so we don't confirm it does.
   if (!role) return "not-found";
-  if (access === "brand:people") return role === "owner" ? "allow" : "forbidden";
+  if (access === "brand:staff") return "forbidden";
+  if (access === "brand:people" || access === "brand:owner") return role === "owner" ? "allow" : "forbidden";
   return "allow";
 }
 

@@ -50,3 +50,40 @@ export function alertDigest(to: string, alerts: { brand: string; message: string
     text: [...body, `Each one closes by itself once it's dealt with. See them all at ${appUrl}.`].join("\n"),
   };
 }
+
+const money = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+const what = (kind: "deposit" | "balance") => (kind === "deposit" ? "deposit" : "rest of the fee");
+
+/** To our staff: an owner wants to pay, and there's no payment provider, so someone sends a link by hand. */
+export function paymentRequestedToStaff(to: string, who: string, whoEmail: string, brand: string, kind: "deposit" | "balance", cents: number, billingUrl: string): Email {
+  return {
+    to,
+    subject: `${brand} wants to pay the ${money(cents)} ${what(kind)}`,
+    text: [
+      `${who} asked to pay ${brand}'s ${money(cents)} ${what(kind)}. Send a payment link to ${whoEmail}.`,
+      "",
+      `When the money arrives, record it on the brand's Billing tab: ${billingUrl}`,
+    ].join("\n"),
+  };
+}
+
+export function paymentRequestedToOwner(to: string, brand: string, kind: "deposit" | "balance", cents: number): Email {
+  return {
+    to,
+    subject: `Paying the ${money(cents)} ${what(kind)} for ${brand}`,
+    text: `Thanks. We'll email you a link to pay the ${money(cents)} ${what(kind)} for ${brand}. Once it's paid, the Billing tab shows it.`,
+  };
+}
+
+export function paymentReceived(to: string, brand: string, kind: "deposit" | "balance" | "refund", cents: number, dueCents: number): Email {
+  if (kind === "refund") {
+    return { to, subject: `We've refunded ${money(cents)} to ${brand}`, text: `We've sent ${brand} a refund of ${money(cents)}. The Billing tab shows the details.` };
+  }
+  return {
+    to,
+    subject: `Received: ${money(cents)} from ${brand}`,
+    text: dueCents > 0
+      ? `We've received ${money(cents)} for ${brand}'s packaging filings. ${money(dueCents)} is left to pay; the Billing tab shows the details.`
+      : `We've received ${money(cents)} for ${brand}'s packaging filings, and the fee is paid in full. Thank you.`,
+  };
+}

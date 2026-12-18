@@ -5,6 +5,7 @@ import "./app.css";
 import { api, ApiError, day, go, type Me } from "./api.ts";
 import { LinkLanding, SignIn } from "./sign-in.tsx";
 import { ActivityView, Estimate, PackagingView, People, Sales } from "./brand.tsx";
+import { BillingView } from "./billing.tsx";
 
 function usePath() {
   const [path, setPath] = useState(location.pathname);
@@ -45,7 +46,7 @@ function SignedIn({ path }: { path: string }) {
     await api("/api/auth/sign-out", { method: "POST", body: {} }).catch(() => undefined);
     go("/sign-in");
   };
-  const m = /^\/app\/brands\/([0-9a-f-]{36})(?:\/(sales|packaging|people|activity))?\/?$/.exec(path);
+  const m = /^\/app\/brands\/([0-9a-f-]{36})(?:\/(sales|packaging|people|billing|activity))?\/?$/.exec(path);
   const brand = m ? me.brands.find((b) => b.id === m[1]) : undefined;
 
   let body: React.ReactNode;
@@ -62,12 +63,14 @@ function SignedIn({ path }: { path: string }) {
           <A to={`${base}/sales`} current={tab === "sales"}>Sales files</A>
           <A to={`${base}/packaging`} current={tab === "packaging"}>Packaging</A>
           <A to={`${base}/people`} current={tab === "people"}>People</A>
+          <A to={`${base}/billing`} current={tab === "billing"}>Billing</A>
           <A to={`${base}/activity`} current={tab === "activity"}>Activity</A>
         </nav>
         {tab === "estimate" && <Estimate brandId={brand.id} />}
         {tab === "sales" && <Sales brandId={brand.id} />}
         {tab === "packaging" && <PackagingView brandId={brand.id} />}
         {tab === "people" && <People brandId={brand.id} me={me} />}
+        {tab === "billing" && <BillingView brandId={brand.id} />}
         {tab === "activity" && <ActivityView brandId={brand.id} isStaff={me.isStaff} />}
       </>
     );

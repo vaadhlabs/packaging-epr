@@ -161,3 +161,36 @@ test("a change sent from another website is refused, and signing out ends the se
   assert.match(out.cookie ?? "", /^session=$/);
   assert.equal((await call("/api/app/me", { cookie: owner })).status, 401);
 });
+
+test("billing: staff set the price, an owner asks to pay, staff record it, members can only look", async () => {
+  owner = await signInWithCode(ownerEmail);
+  const mem2 = `member2-${run}@example.test`;
+  await call(`/api/app/brands/${brandId}/people`, { method: "POST", cookie: owner, body: { email: mem2, role: "member" } });
+  const m2 = await signInWithCode(mem2);
+
+  assert.equal((await call(`/api/app/brands/${brandId}/billing/quote`, { method: "POST", cookie: owner, body: { price: "1500", deposit: "500" } })).status, 403);
+  const quote = await call(`/api/app/brands/${brandId}/billing/quote`, { method: "POST", cookie: staff, body: { price: "1,500", deposit: "500" } });
+  assert.equal(quote.status, 200, JSON.stringify(quote.body));
+
+  const memberAsk = await call(`/api/app/brands/${brandId}/billing/request`, { method: "POST", cookie: m2, body: {} });
+  assert.equal(memberAsk.status, 403);
+  assert.match(memberAsk.body.message, /Only the brand's owners/);
+
+  const since = Date.now();
+  const ask = await call(`/api/app/brands/${brandId}/billing/request`, { method: "POST", cookie: owner, body: {} });
+  assert.equal(ask.status, 200, JSON.stringify(ask.body));
+  assert.match((await mailTo("staff@example.test", since)).subject, new RegExp(`Test Brand ${run} wants to pay the \\$500 deposit`));
+  assert.equal((await call(`/api/app/brands/${brandId}/billing/request`, { method: "POST", cookie: owner, body: {} })).status, 409, "one open request at a time");
+
+  assert.equal((await call(`/api/app/brands/${brandId}/billing/payments`, { method: "POST", cookie: owner, body: { kind: "deposit", amount: "500", method: "card" } })).status, 403);
+  const since2 = Date.now();
+  const rec = await call(`/api/app/brands/${brandId}/billing/payments`, { method: "POST", cookie: staff, body: { kind: "deposit", amount: "500", method: "card, by payment link", reference: "test" } });
+  assert.equal(rec.status, 200, JSON.stringify(rec.body));
+  assert.match((await mailTo(ownerEmail, since2)).text, /\$1,000 is left to pay/);
+
+  const view = await call(`/api/app/brands/${brandId}/billing`, { cookie: m2 });
+  assert.equal(view.body.standing.dueCents, 100_000);
+  assert.equal(view.body.canPay, false);
+  assert.equal(view.body.payments.length, 1, "the request was settled, not duplicated");
+  assert.equal(view.body.payments[0].status, "paid");
+});
