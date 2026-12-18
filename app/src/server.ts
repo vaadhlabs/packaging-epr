@@ -1,5 +1,6 @@
-// One small web server: the built pages, plus two endpoints the supplier spec
-// form needs. The checker page makes no server calls at all, so it can also be
+// One small web server: the built pages, the two endpoints the supplier spec
+// form needs, sign-in, and the signed-in API behind the brand and staff
+// screens. The checker page makes no server calls at all, so it can also be
 // hosted on its own as static files.
 import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
@@ -7,18 +8,33 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { pool, withTransaction } from "./db.ts";
 import { problemsWith, type SpecRequestView, type SpecSubmission } from "./shared/spec-options.ts";
+import { mailerFromEnv } from "./mail/mailer.ts";
+import { registerAuth, sameOriginOnly } from "./routes/auth.ts";
+import { registerApp } from "./routes/app.ts";
 
 const port = Number(process.env.PORT ?? 3000);
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 
+const baseUrl = (process.env.PUBLIC_BASE_URL ?? `http://localhost:${port}`).replace(/\/$/, "");
+
 const app = Fastify({ logger: { level: process.env.LOG_LEVEL ?? "info" }, bodyLimit: 64 * 1024 });
+const mailer = mailerFromEnv((m) => app.log.info(m));
 
 if (existsSync(dist)) {
   await app.register(fastifyStatic, { root: dist });
   app.get("/spec/:token", (_req, reply) => reply.sendFile("spec.html"));
+  const screens = (_req: unknown, reply: { sendFile: (f: string) => unknown }) => reply.sendFile("app.html");
+  app.get("/sign-in", screens);
+  app.get("/sign-in/link", screens);
+  app.get("/app", screens);
+  app.get("/app/*", screens);
 } else {
   app.log.warn("No built pages in dist/. Run `npm run build -w app` or use docker compose.");
 }
+
+sameOriginOnly(app, baseUrl);
+registerAuth(app, { baseUrl, mailer });
+registerApp(app, { baseUrl, mailer });
 
 app.get("/healthz", async () => {
   await pool.query("select 1");

@@ -22,7 +22,9 @@
     "sales": "node src/cli/sales.ts",
     "component": "node src/cli/component.ts",
     "fees": "node src/cli/fees.ts",
-    "match": "node src/cli/match.ts"
+    "match": "node src/cli/match.ts",
+    "staff": "node src/cli/staff.ts",
+    "test:e2e": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"e2e/*.test.ts\""
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",

@@ -6,7 +6,8 @@ const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const web = here("./web/");
 
 // Two builds from the same pages.
-// The default build serves both pages from our own server (dist/).
+// The default build serves every page from our own server (dist/): the
+// checker, the supplier spec form, and the signed-in screens.
 // `--mode checker` builds the checker alone into dist-checker/, with the host
 // files in web/static-checker/ (security headers, robots.txt, a 404 page). It
 // has no server calls, so any static host can serve that folder as it is.
@@ -20,7 +21,7 @@ export default defineConfig(({ mode }) => {
       outDir: here(checkerOnly ? "./dist-checker/" : "./dist/"),
       emptyOutDir: true,
       rollupOptions: {
-        input: checkerOnly ? { index: web + "index.html" } : { index: web + "index.html", spec: web + "spec.html" },
+        input: checkerOnly ? { index: web + "index.html" } : { index: web + "index.html", spec: web + "spec.html", app: web + "app.html" },
       },
     },
     server: { proxy: { "/api": "http://localhost:3000" } },

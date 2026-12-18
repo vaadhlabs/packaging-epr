@@ -1,0 +1,270 @@
+// The signed-in API behind the brand and staff screens. Every route is in
+// APP_ROUTES with the access rule it needs (auth/policy.ts); registerApp
+// checks the rule before the handler runs, so a handler can't forget to.
+// test/routes.test.ts holds every route to that.
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { pool, withTransaction } from "../db.ts";
+import { decide, mayGrant, type Access, type Role, type Viewer } from "../auth/policy.ts";
+import { viewerFor } from "../auth/service.ts";
+import { normaliseEmail } from "../auth/tokens.ts";
+import { sessionToken } from "./auth.ts";
+import type { Mailer } from "../mail/mailer.ts";
+import { inviteEmail } from "../mail/messages.ts";
+import { buildEstimate, nextReportDataYear } from "../fees/estimate.ts";
+import { estimateCsv } from "../fees/report.ts";
+import { detectSource, SOURCE_NAMES, type ParsedSales, type SalesSource } from "../sales/common.ts";
+import { parseShopifyOrders } from "../sales/shopify.ts";
+import { parseAmazonOrders } from "../sales/amazon.ts";
+import { parseWholesaleOrders } from "../sales/wholesale.ts";
+import { importSales } from "../sales/import.ts";
+import { FORMATS, MATERIALS } from "../shared/spec-options.ts";
+
+export interface AppDeps {
+  baseUrl: string;
+  mailer: Mailer;
+}
+
+type Req = FastifyRequest<{ Params: Record<string, string>; Body: Record<string, unknown> }>;
+type Handler = (req: Req, reply: FastifyReply, viewer: Viewer, deps: AppDeps) => Promise<unknown>;
+
+export interface AppRoute {
+  method: "GET" | "POST" | "DELETE";
+  url: string;
+  access: Access;
+  bodyLimit?: number;
+  handler: Handler;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const NO_BRAND = "There's no brand here that you can see. If someone invited you, sign in with the address their email went to.";
+const label = (list: readonly (readonly [string, string])[], k: string) => list.find(([key]) => key === k)?.[1] ?? k;
+const READERS: Record<SalesSource, (text: string) => ParsedSales> = {
+  shopify: parseShopifyOrders, amazon: parseAmazonOrders, wholesale: parseWholesaleOrders,
+};
+
+async function brandName(id: string): Promise<string | null> {
+  return (await pool.query("select name from brands where id = $1", [id])).rows[0]?.name ?? null;
+}
+
+export const APP_ROUTES: AppRoute[] = [
+  {
+    method: "GET", url: "/api/app/me", access: "signed-in",
+    handler: async (_req, _reply, v) => {
+      const brands = v.isStaff
+        ? (await pool.query("select id, name from brands order by name")).rows.map((b) => ({ ...b, role: "staff" }))
+        : (await pool.query(
+            "select b.id, b.name, m.role from memberships m join brands b on b.id = m.brand_id where m.user_id = $1 order by b.name",
+            [v.userId],
+          )).rows;
+      return { email: v.email, name: v.name, isStaff: v.isStaff, brands };
+    },
+  },
+  {
+    method: "GET", url: "/api/app/brands", access: "staff",
+    handler: async () => ({
+      brands: (await pool.query(
+        `select b.id, b.name, b.contact_name, b.contact_email,
+                (select count(*)::int from skus where brand_id = b.id) as skus,
+                (select count(*)::int from memberships where brand_id = b.id) as people,
+                (select count(*)::int from spec_requests where brand_id = b.id and answered_at is null) as open_requests,
+                (select max(imported_at) from sales_imports where brand_id = b.id) as last_import
+           from brands b order by b.name`,
+      )).rows,
+    }),
+  },
+  {
+    method: "POST", url: "/api/app/brands", access: "staff",
+    handler: async (req, reply) => {
+      const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
+      if (!name) return reply.code(400).send({ message: "Give the brand's name as it trades." });
+      const r = await pool.query(
+        "insert into brands (name, contact_name, contact_email) values ($1, $2, $3) on conflict (name) do nothing returning id, name",
+        [name, str(req.body?.contactName), normaliseEmail(req.body?.contactEmail)],
+      );
+      if (!r.rowCount) return reply.code(409).send({ message: `${name} is already on file.` });
+      return r.rows[0];
+    },
+  },
+  {
+    method: "GET", url: "/api/app/brands/:brandId", access: "brand:read",
+    handler: async (req) => {
+      const id = req.params.brandId;
+      const name = (await brandName(id))!;
+      const today = new Date();
+      const est = await buildEstimate(pool, { id, name }, nextReportDataYear(today), today.toISOString().slice(0, 10));
+      return { id, name, estimate: est };
+    },
+  },
+  {
+    method: "GET", url: "/api/app/brands/:brandId/estimate.csv", access: "brand:read",
+    handler: async (req, reply) => {
+      const id = req.params.brandId;
+      const name = (await brandName(id))!;
+      const today = new Date();
+      const est = await buildEstimate(pool, { id, name }, nextReportDataYear(today), today.toISOString().slice(0, 10));
+      const file = `${name.replace(/[^A-Za-z0-9]+/g, "-").toLowerCase()}-packaging-fees-${est.dataYear}.csv`;
+      return reply.type("text/csv; charset=utf-8").header("content-disposition", `attachment; filename="${file}"`).send(estimateCsv(est));
+    },
+  },
+  {
+    method: "GET", url: "/api/app/brands/:brandId/sales", access: "brand:read",
+    handler: async (req) => ({
+      imports: (await pool.query(
+        `select i.id, i.source, i.file_name, i.imported_at, i.lines_added, i.lines_already_counted, i.lines_set_aside,
+                coalesce(u.name, u.email) as uploaded_by
+           from sales_imports i left join users u on u.id = i.uploaded_by
+          where i.brand_id = $1 order by i.imported_at desc limit 50`,
+        [req.params.brandId],
+      )).rows.map((r) => ({ ...r, source: SOURCE_NAMES[r.source as SalesSource] })),
+    }),
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/sales", access: "brand:upload", bodyLimit: 30 * 1024 * 1024,
+    handler: async (req, reply, v) => {
+      const text = typeof req.body?.text === "string" ? req.body.text : "";
+      const fileName = str(req.body?.fileName)?.slice(0, 200) ?? null;
+      if (!text.trim()) return reply.code(400).send({ message: "That file is empty. Choose the export you downloaded and try again." });
+      const source = detectSource(text);
+      let parsed: ParsedSales;
+      try {
+        parsed = READERS[source](text);
+      } catch (err) {
+        return reply.code(400).send({ message: (err as Error).message });
+      }
+      const result = await withTransaction((c) => importSales(c, req.params.brandId, source, fileName, parsed, v.userId));
+      return { source: SOURCE_NAMES[source], rowsRead: parsed.rowsRead, ...result };
+    },
+  },
+  {
+    method: "GET", url: "/api/app/brands/:brandId/packaging", access: "brand:read",
+    handler: async (req) => {
+      const id = req.params.brandId;
+      const skus = (await pool.query(
+        `select k.code, k.name, c.stock_item, c.material, c.format, c.weight_grams, sc.units_per_sku, s.name as supplier
+           from skus k left join sku_components sc on sc.sku_id = k.id
+           left join components c on c.id = sc.component_id left join suppliers s on s.id = c.supplier_id
+          where k.brand_id = $1 order by k.code, c.stock_item`,
+        [id],
+      )).rows;
+      const bySku = new Map<string, { code: string; name: string; components: unknown[] }>();
+      for (const r of skus) {
+        const sku = bySku.get(r.code) ?? { code: r.code, name: r.name, components: [] as unknown[] };
+        if (r.stock_item) {
+          sku.components.push({
+            item: r.stock_item, supplier: r.supplier, material: label(MATERIALS, r.material), kind: label(FORMATS, r.format),
+            grams: Number(r.weight_grams), perSku: r.units_per_sku,
+          });
+        }
+        bySku.set(r.code, sku);
+      }
+      const waiting = (await pool.query(
+        `select s.name as supplier, r.items, r.sent_at, r.overdue_at is not null as overdue
+           from spec_requests r join suppliers s on s.id = r.supplier_id
+          where r.brand_id = $1 and r.answered_at is null order by r.sent_at`,
+        [id],
+      )).rows;
+      return { skus: [...bySku.values()], waiting };
+    },
+  },
+  {
+    method: "GET", url: "/api/app/brands/:brandId/people", access: "brand:read",
+    handler: async (req, _reply, v) => ({
+      canManage: decide(v, "brand:people", req.params.brandId) === "allow",
+      people: (await pool.query(
+        `select u.id, u.email, u.name, m.role, u.last_sign_in_at, coalesce(a.name, a.email) as added_by
+           from memberships m join users u on u.id = m.user_id left join users a on a.id = m.added_by
+          where m.brand_id = $1 order by m.role, u.email`,
+        [req.params.brandId],
+      )).rows,
+    }),
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/people", access: "brand:people",
+    handler: async (req, reply, v, deps) => {
+      const brandId = req.params.brandId;
+      const email = normaliseEmail(req.body?.email);
+      const role = req.body?.role === "owner" ? "owner" : req.body?.role === "member" ? "member" : null;
+      if (!email) return reply.code(400).send({ message: "Enter the email address they'll sign in with." });
+      if (!role) return reply.code(400).send({ message: "Choose whether they're an owner or a member." });
+      if (!mayGrant(v, brandId, role)) return reply.code(403).send({ message: "Only the brand's owners can add people." });
+      const brand = (await brandName(brandId))!;
+      const outcome = await withTransaction(async (c) => {
+        const user = (await c.query(
+          `insert into users (email, name) values ($1, $2) on conflict (email) do update set name = coalesce(users.name, excluded.name)
+           returning id`,
+          [email, str(req.body?.name)],
+        )).rows[0];
+        const prior = (await c.query("select role from memberships where user_id = $1 and brand_id = $2", [user.id, brandId])).rows[0];
+        if (prior?.role === "owner" && role === "member" && (await ownerCount(c, brandId)) === 1) {
+          return { refused: `${email} is ${brand}'s only owner. Make someone else an owner first.` };
+        }
+        await c.query(
+          `insert into memberships (user_id, brand_id, role, added_by) values ($1, $2, $3, $4)
+           on conflict (user_id, brand_id) do update set role = excluded.role`,
+          [user.id, brandId, role, v.userId],
+        );
+        return { prior: prior?.role ?? null };
+      });
+      if ("refused" in outcome) return reply.code(409).send({ message: outcome.refused });
+      if (outcome.prior === null) {
+        await deps.mailer.send(inviteEmail(email, v.name ?? v.email, brand, role, `${deps.baseUrl}/sign-in`));
+        return { message: `${email} can now sign in to ${brand}. We've emailed them how.` };
+      }
+      return { message: outcome.prior === role ? `${email} was already a ${role} of ${brand}.` : `${email} is now ${role === "owner" ? "an owner" : "a member"} of ${brand}.` };
+    },
+  },
+  {
+    method: "DELETE", url: "/api/app/brands/:brandId/people/:userId", access: "brand:people",
+    handler: async (req, reply) => {
+      const { brandId, userId } = req.params;
+      if (!UUID.test(userId)) return reply.code(404).send({ message: "That person isn't part of this brand." });
+      const result = await withTransaction(async (c) => {
+        const m = (await c.query("select role from memberships where user_id = $1 and brand_id = $2 for update", [userId, brandId])).rows[0];
+        if (!m) return "missing";
+        if (m.role === "owner" && (await ownerCount(c, brandId)) === 1) return "last-owner";
+        await c.query("delete from memberships where user_id = $1 and brand_id = $2", [userId, brandId]);
+        return "removed";
+      });
+      if (result === "missing") return reply.code(404).send({ message: "That person isn't part of this brand." });
+      if (result === "last-owner") return reply.code(409).send({ message: "They're the brand's only owner. Make someone else an owner first." });
+      return { message: "Removed. They lost access straight away." };
+    },
+  },
+];
+
+async function ownerCount(c: { query: typeof pool.query }, brandId: string): Promise<number> {
+  return (await c.query("select count(*)::int as n from memberships where brand_id = $1 and role = 'owner'", [brandId])).rows[0].n;
+}
+
+function str(v: unknown): string | null {
+  return typeof v === "string" && v.trim() ? v.trim() : null;
+}
+
+export function registerApp(app: FastifyInstance, deps: AppDeps) {
+  for (const route of APP_ROUTES) {
+    app.route({
+      method: route.method,
+      url: route.url,
+      ...(route.bodyLimit ? { bodyLimit: route.bodyLimit } : {}),
+      handler: async (req, reply) => {
+        const viewer = await viewerFor(pool, sessionToken(req));
+        if (!viewer) return reply.code(401).send({ message: "You're signed out. Sign in again to carry on." });
+        const params = (req.params ?? {}) as Record<string, string>;
+        const brandId = params.brandId;
+        if (brandId !== undefined && (!UUID.test(brandId) || (await brandName(brandId)) === null)) {
+          return reply.code(404).send({ message: NO_BRAND });
+        }
+        const verdict = decide(viewer, route.access, brandId);
+        if (verdict === "not-found") return reply.code(404).send({ message: NO_BRAND });
+        if (verdict === "forbidden") {
+          return reply.code(403).send({
+            message: route.access === "staff" ? "Only our staff can open this." : "Only the brand's owners can change who has access.",
+          });
+        }
+        return route.handler(req as Req, reply, viewer, deps);
+      },
+    });
+  }
+}
+
+export type { Role };

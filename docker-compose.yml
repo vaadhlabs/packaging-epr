@@ -1,5 +1,7 @@
-# Local only. `docker compose up` gives you the checker and the supplier spec
-# form on http://localhost:3000 (or WEB_PORT), with one sample brand seeded.
+# Local only. `docker compose up` gives you the checker, the supplier spec
+# form and the signed-in screens on http://localhost:3000 (or WEB_PORT), with
+# one sample brand seeded. Emails the app sends land in the mail catcher at
+# http://localhost:8025 (or MAIL_WEB_PORT); none leave the machine.
 services:
   db:
     image: postgres:16-alpine
@@ -22,11 +24,15 @@ services:
     environment:
       DATABASE_URL: postgres://epr:epr@db:5432/epr
       PUBLIC_BASE_URL: http://localhost:${WEB_PORT:-3000}
+      MAIL_SMTP: mailpit:1025
+      MAIL_FROM: Packaging filings <filings@localhost>
     ports:
       - "${WEB_PORT:-3000}:3000"
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
       interval: 3s
@@ -42,6 +48,12 @@ services:
     depends_on:
       web:
         condition: service_healthy
+
+  # Catches every email the app sends and shows it in a browser.
+  mailpit:
+    image: axllent/mailpit:v1.20.0
+    ports:
+      - "127.0.0.1:${MAIL_WEB_PORT:-8025}:8025"
 
 volumes:
   pgdata:
