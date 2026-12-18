@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { pool, withTransaction } from "./db.ts";
 import { problemsWith, type SpecRequestView, type SpecSubmission } from "./shared/spec-options.ts";
 import { mailerFromEnv } from "./mail/mailer.ts";
+import { paymentsFromEnv } from "./billing/provider.ts";
 import { registerAuth, sameOriginOnly } from "./routes/auth.ts";
 import { registerApp } from "./routes/app.ts";
 import { record, supplierActor } from "./audit.ts";
@@ -36,7 +37,7 @@ if (existsSync(dist)) {
 
 sameOriginOnly(app, baseUrl);
 registerAuth(app, { baseUrl, mailer });
-registerApp(app, { baseUrl, mailer });
+registerApp(app, { baseUrl, mailer, payments: paymentsFromEnv() });
 
 app.get("/healthz", async () => {
   await pool.query("select 1");

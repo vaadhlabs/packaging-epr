@@ -50,3 +50,18 @@ test("amounts as people type them", () => {
   assert.equal(dollars(150_000), "$1,500");
   assert.equal(dollars(150_050), "$1,500.50");
 });
+
+test("payments go through a provider; manual is the only one, and a misspelt one stops the server", async () => {
+  const { manualPayments, paymentsFromEnv } = await import("../src/billing/provider.ts");
+  const was = process.env.PAYMENTS;
+  try {
+    delete process.env.PAYMENTS;
+    assert.equal(paymentsFromEnv().name, "manual");
+    process.env.PAYMENTS = "stripe";
+    assert.throws(() => paymentsFromEnv(), /no payment provider by that name/);
+  } finally {
+    if (was === undefined) delete process.env.PAYMENTS; else process.env.PAYMENTS = was;
+  }
+  const how = await manualPayments.start({ paymentId: "p", brandId: "b", brand: "B", kind: "deposit", amountCents: 50000, payer: { name: null, email: "a@b.co" }, billingUrl: "" });
+  assert.deepEqual(how, { how: "manual" });
+});

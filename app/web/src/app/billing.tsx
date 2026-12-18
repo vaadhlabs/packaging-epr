@@ -24,7 +24,9 @@ export function BillingView({ brandId }: { brandId: string }) {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const send = async (path: string, body: unknown) => {
     try {
-      const r = await api<{ message: string }>(`/api/app/brands/${brandId}/billing${path}`, { method: "POST", body });
+      const r = await api<{ message: string; checkout?: string }>(`/api/app/brands/${brandId}/billing${path}`, { method: "POST", body });
+      // A payment provider's checkout, once there is one; manual payments stay on this page.
+      if (r.checkout) { location.assign(r.checkout); return; }
       setMessage({ ok: true, text: r.message });
       reload();
     } catch (err) {

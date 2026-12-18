@@ -1,11 +1,13 @@
-// Sends email. Locally it goes to the mail catcher in docker compose
-// (MAIL_SMTP=mailpit:1025), where you read it at http://localhost:8025 and
-// nothing leaves the machine. With no MAIL_SMTP set, the email is written
-// to the server log instead.
+// Sends email. Every sender is a Mailer, and mailerFromEnv picks one:
+//   MAIL_SMTP=host:port   plain SMTP. docker compose points it at the mail
+//                         catcher (mailpit:1025), read at http://localhost:8025;
+//                         nothing leaves the machine.
+//   neither               the email is written to the server log.
 //
 // The SMTP client below speaks just enough of the protocol for a local
-// catcher: no TLS, no login. A real provider will want both, or an HTTP
-// API; add that sender here when one is chosen.
+// catcher: no TLS, no login. A real provider will want both, or an HTTP API.
+// When one is chosen, write it as one more Mailer (send() posts to its API)
+// and pick it in mailerFromEnv; nothing else changes.
 import { connect } from "node:net";
 
 export interface Email {
@@ -22,11 +24,17 @@ export interface Mailer {
 
 export const FROM = process.env.MAIL_FROM ?? "Packaging filings <filings@localhost>";
 
+export const logMailer = (log: (msg: string) => void): Mailer => ({
+  send: async (e) => log(`mail (not sent, no MAIL_SMTP): to ${e.to}, "${e.subject}"\n${e.text}`),
+});
+
+export const smtpMailer = (host: string, port: number, from = FROM): Mailer => ({ send: (e) => sendSmtp(host, port, from, e) });
+
 export function mailerFromEnv(log: (msg: string) => void): Mailer {
   const smtp = process.env.MAIL_SMTP;
-  if (!smtp) return { send: async (e) => log(`mail (not sent, no MAIL_SMTP): to ${e.to}, "${e.subject}"\n${e.text}`) };
+  if (!smtp) return logMailer(log);
   const [host, port] = smtp.split(":");
-  return { send: (e) => sendSmtp(host, Number(port || 25), FROM, e) };
+  return smtpMailer(host, Number(port || 25));
 }
 
 /** RFC 5321, plain: greeting, EHLO, MAIL, RCPT, DATA, QUIT. Each reply must be 2xx or 3xx. */

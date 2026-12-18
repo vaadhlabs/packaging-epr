@@ -21,6 +21,7 @@ import { FORMATS, MATERIALS } from "../shared/spec-options.ts";
 import { personActor, record } from "../audit.ts";
 import { salesEvent } from "../sales/import.ts";
 import { dollars, standing, toCents, type Payment } from "../billing/ledger.ts";
+import { recordPayment, type PaymentProvider } from "../billing/provider.ts";
 import { REPORT_LAYOUT, supplyCsv, supplyReport } from "../reports/supply.ts";
 import { STATES, STATE_NAMES, type State } from "../fees/rate-data.ts";
 import { paymentReceived, paymentRequestedToOwner, paymentRequestedToStaff, specRequestEmail } from "../mail/messages.ts";
@@ -35,6 +36,7 @@ import { orderName } from "../sales/count-once.ts";
 export interface AppDeps {
   baseUrl: string;
   mailer: Mailer;
+  payments: PaymentProvider;
 }
 
 type Req = FastifyRequest<{ Params: Record<string, string>; Body: Record<string, unknown> }>;
@@ -277,7 +279,14 @@ export const APP_ROUTES: AppRoute[] = [
         supplier: req.body?.supplier, email: req.body?.email, items: req.body?.items, note: req.body?.note,
       }, deps.baseUrl));
       if (!made.to) return { link: made.link, message: `Saved. We have no email for ${made.supplier}, so send them this link yourself.` };
-      await emailRequest(deps, brandId, made.id, v);
+      // The request is saved either way. If the email fails, say so rather than
+      // fail the whole thing, which would invite a second, duplicate request.
+      try {
+        await emailRequest(deps, brandId, made.id, v);
+      } catch (err) {
+        req.log.error(err);
+        return { link: made.link, message: `Saved, but our email to ${made.to} didn't go. Use "Email it" under Waiting on suppliers to try again, or copy the link and send it yourself.` };
+      }
       return { link: made.link, message: `We've emailed ${made.supplier} at ${made.to}. Replies come to you.` };
     }),
   },
@@ -469,15 +478,20 @@ export const APP_ROUTES: AppRoute[] = [
       if (s.openRequest) return reply.code(409).send({ message: "You've already asked for a payment link. We'll email it to you." });
       if (!s.next) return reply.code(409).send({ message: "There's nothing to pay right now." });
       const next = s.next;
-      await withTransaction(async (c) => {
-        await c.query(
-          "insert into payments (brand_id, kind, amount_cents, status, requested_by) values ($1, $2, $3, 'requested', $4)",
+      const paymentId = await withTransaction(async (c) => {
+        const id = (await c.query(
+          "insert into payments (brand_id, kind, amount_cents, status, requested_by) values ($1, $2, $3, 'requested', $4) returning id",
           [brandId, next.kind, next.amountCents, v.userId],
-        );
+        )).rows[0].id as string;
         await record(c, personActor(v), { action: "payment_requested", brandId, summary: `Asked to pay the ${dollars(next.amountCents)} ${next.kind}` });
+        return id;
       });
-      const staff = (await pool.query("select email from users where is_staff")).rows.map((r) => r.email as string);
       const url = `${deps.baseUrl}/app/brands/${brandId}/billing`;
+      const how = await deps.payments.start({
+        paymentId, brandId, brand, kind: next.kind, amountCents: next.amountCents, payer: { name: v.name, email: v.email }, billingUrl: url,
+      });
+      if (how.how === "checkout") return { checkout: how.url, message: `Taking you to pay the ${dollars(next.amountCents)}.` };
+      const staff = (await pool.query("select email from users where is_staff")).rows.map((r) => r.email as string);
       for (const s of staff) await deps.mailer.send(paymentRequestedToStaff(s, v.name ?? v.email, v.email, brand, next.kind, next.amountCents, url));
       await deps.mailer.send(paymentRequestedToOwner(v.email, brand, next.kind, next.amountCents));
       return { message: `Thanks. We'll email you a link to pay the ${dollars(next.amountCents)}.` };
@@ -513,28 +527,7 @@ export const APP_ROUTES: AppRoute[] = [
       if (!amount) return reply.code(400).send({ message: "Enter the amount in dollars." });
       if (!method) return reply.code(400).send({ message: "Say how it was paid, like \"card, by payment link\" or \"bank transfer\"." });
       const brand = (await brandName(brandId))!;
-      await withTransaction(async (c) => {
-        // Settle the open request for the same kind, if there is one; otherwise this is money that came in unasked.
-        const open = kind === "refund" ? null : (await c.query(
-          "select id from payments where brand_id = $1 and kind = $2 and status = 'requested' order by requested_at limit 1 for update", [brandId, kind],
-        )).rows[0];
-        if (open) {
-          await c.query(
-            "update payments set status = 'paid', amount_cents = $2, method = $3, reference = $4, recorded_by = $5, paid_at = now() where id = $1",
-            [open.id, amount, method, str(req.body?.reference), personActor(v).label],
-          );
-        } else {
-          await c.query(
-            `insert into payments (brand_id, kind, amount_cents, status, method, reference, recorded_by, paid_at)
-             values ($1, $2, $3, 'paid', $4, $5, $6, now())`,
-            [brandId, kind, amount, method, str(req.body?.reference), personActor(v).label],
-          );
-        }
-        await record(c, personActor(v), {
-          action: kind === "refund" ? "refund_recorded" : "payment_recorded", brandId,
-          summary: `${kind === "refund" ? "Refunded" : "Received"} ${dollars(amount)} (${kind === "balance" ? "rest of the fee" : kind}), ${method}`,
-        });
-      });
+      await withTransaction((c) => recordPayment(c, personActor(v), brandId, { kind, amountCents: amount, method, reference: str(req.body?.reference) }));
       const after = (await billingFor(brandId)).standing;
       for (const o of await ownerEmails(brandId)) await deps.mailer.send(paymentReceived(o, brand, kind, amount, after?.dueCents ?? 0));
       return { message: `${kind === "refund" ? "Refund" : "Payment"} of ${dollars(amount)} recorded. The owners have been emailed.` };

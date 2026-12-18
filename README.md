@@ -47,7 +47,7 @@ docker compose exec web npm run staff -- --email you@yourdomain.com --name "Your
 
 `--remove` takes staff access away and signs that person out everywhere. Removing someone from a brand on its People tab cuts their access on their next click: access is checked against their brands on every request.
 
-Locally, email goes to the mail catcher and never leaves the machine. Sending real email needs a provider, which hasn't been chosen; the mail code in `app/src/mail/mailer.ts` says where the sender goes.
+Locally, email goes to the mail catcher and never leaves the machine. Every sender is a `Mailer` in `app/src/mail/mailer.ts`: SMTP when `MAIL_SMTP` is set, the server log when it isn't. A provider, once chosen, is one more `Mailer` picked there. Email is sent after the change it reports is saved; a failed email to a supplier says so and leaves the request in place to send again. Sending from a queue, so an email outage never shows up on a screen, is worth doing once a provider is chosen.
 
 ## What changed, and what needs attention
 
@@ -77,7 +77,7 @@ Each brand pays a fixed price for all three states, set per brand on its Billing
 
 No payment provider is connected, so nobody enters card details here. When an owner presses the pay button, our staff get an email asking them to send that owner a payment link, and the owner gets a note saying one is coming. When the money lands, staff record it on the same tab, with how it was paid and a reference, and the owners get a receipt by email. Refunds are recorded the same way. Members can see billing but can't ask to pay.
 
-Connecting a provider later replaces the manual steps: the pay button opens its checkout, and its webhook records the payment. The request and record routes in `app/src/routes/app.ts` are where that goes.
+Payments go through a provider interface in `app/src/billing/provider.ts`, and `PAYMENTS=manual`, the default and only choice, is the hand-run flow above. A real provider is one more implementation: its `start()` returns a checkout address and the pay button goes there, and its webhook reader hands what it reads to `recordPayment`, the one place a payment becomes paid whoever reports it. Stripe's test mode would slot in the same way, but it needs an account, so it isn't here.
 
 ## Products and spec requests
 
