@@ -6,6 +6,7 @@ import { api, ApiError, day, go, type Me } from "./api.ts";
 import { LinkLanding, SignIn, Start } from "./sign-in.tsx";
 import { ActivityView, Estimate, People, Sales } from "./brand.tsx";
 import { PackagingView } from "./packaging.tsx";
+import { ReviewView } from "./review.tsx";
 import { BillingView } from "./billing.tsx";
 import { ReportsView } from "./reports.tsx";
 
@@ -49,7 +50,7 @@ function SignedIn({ path }: { path: string }) {
     await api("/api/auth/sign-out", { method: "POST", body: {} }).catch(() => undefined);
     go("/sign-in");
   };
-  const m = /^\/app\/brands\/([0-9a-f-]{36})(?:\/(sales|packaging|reports|people|billing|activity))?\/?$/.exec(path);
+  const m = /^\/app\/brands\/([0-9a-f-]{36})(?:\/(sales|packaging|reports|people|billing|activity|review))?\/?$/.exec(path);
   const brand = m ? me.brands.find((b) => b.id === m[1]) : undefined;
 
   let body: React.ReactNode;
@@ -69,6 +70,7 @@ function SignedIn({ path }: { path: string }) {
           <A to={`${base}/people`} current={tab === "people"}>People</A>
           <A to={`${base}/billing`} current={tab === "billing"}>Billing</A>
           <A to={`${base}/activity`} current={tab === "activity"}>Activity</A>
+          {me.isStaff && <A to={`${base}/review`} current={tab === "review"}>Our calls</A>}
         </nav>
         {tab === "estimate" && <Estimate brandId={brand.id} />}
         {tab === "sales" && <Sales brandId={brand.id} />}
@@ -77,6 +79,7 @@ function SignedIn({ path }: { path: string }) {
         {tab === "reports" && <ReportsView brandId={brand.id} />}
         {tab === "billing" && <BillingView brandId={brand.id} />}
         {tab === "activity" && <ActivityView brandId={brand.id} isStaff={me.isStaff} />}
+        {tab === "review" && me.isStaff && <ReviewView brandId={brand.id} />}
       </>
     );
   } else body = <p className="problems">There's no page at this address. <A to="/app">Go to your brands</A>.</p>;

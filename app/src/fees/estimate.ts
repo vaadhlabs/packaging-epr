@@ -120,7 +120,7 @@ async function tiersFor(db: Db, state: State, year: number, asOf: string): Promi
 }
 
 /** Every order line the brand has, counted once across sources (count-once.ts). */
-async function countedSales(db: Db, brandId: string): Promise<CountResult> {
+export async function countedSales(db: Db, brandId: string): Promise<CountResult> {
   const lines = await db.query(
     `select source, order_ref, sku_code, ship_state, quantity, ordered_on, linked_source, linked_ref
        from sales_lines where brand_id = $1 and ship_country = 'US'`,

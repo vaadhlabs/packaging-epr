@@ -9,7 +9,8 @@
 // apply to every brand that uses the spec; a picked category is per state.
 import { parseArgs } from "node:util";
 import { pool, withTransaction } from "../db.ts";
-import { commandLineActor, record } from "../audit.ts";
+import { commandLineActor } from "../audit.ts";
+import { clearCategory, pickCategory, setFacts } from "../packaging/decisions.ts";
 import { placeComponent } from "../fees/categories.ts";
 import { categoryKeys, STATE_NAMES, STATES, type State } from "../fees/rate-data.ts";
 import { FORMATS, MATERIALS, type Format, type Material } from "../shared/spec-options.ts";
@@ -60,49 +61,21 @@ try {
     const clear = yesNo(values.clear, "clear");
     const changing = small !== undefined || clear !== undefined || values.category || values["clear-category"];
     if (changing && !values.by?.trim()) fail("Say who decided this with --by \"Name\", so the estimate can show it.");
+    const actor = commandLineActor(values.by);
 
     if (small !== undefined || clear !== undefined) {
-      await c.query(
-        `insert into component_facts (component_id, small_format, clear, set_by, note) values ($1, $2, $3, $4, $5)
-         on conflict (component_id) do update set
-           small_format = coalesce($2, component_facts.small_format), clear = coalesce($3, component_facts.clear),
-           set_by = $4, note = coalesce($5, component_facts.note), set_at = now()`,
-        [comp.id, small ?? null, clear ?? null, values.by!.trim(), values.note ?? null],
-      );
-      const said = [small !== undefined && `small format ${small ? "yes" : "no"}`, clear !== undefined && `clear ${clear ? "yes" : "no"}`].filter(Boolean).join(", ");
-      out.push(`Recorded for "${comp.stock_item}": ${said}.`);
-      await record(c, commandLineActor(values.by), {
-        action: "component_facts_set", brandId: comp.brand_id, summary: `"${comp.stock_item}" (${comp.supplier}): ${said}`,
-        details: { componentId: comp.id, small, clear, note: values.note ?? null },
-      });
+      out.push(await setFacts(c, actor, values.by!, comp.id, { small: small ?? null, clear: clear ?? null, note: values.note ?? null }));
     }
-
     if (values.category || values["clear-category"]) {
       const state = values.state?.toUpperCase() as State;
       if (!STATES.includes(state)) fail(`Say which state with --state ${STATES.join(", ")}.`);
-      if (values["clear-category"]) {
-        await c.query("delete from component_categories where component_id = $1 and state = $2", [comp.id, state]);
-        out.push(`Removed the picked ${STATE_NAMES[state]} category. The rules decide it again.`);
-        await record(c, commandLineActor(values.by), {
-          action: "category_cleared", brandId: comp.brand_id, summary: `"${comp.stock_item}": ${STATE_NAMES[state]} category left to the rules again`,
-          details: { componentId: comp.id, state },
-        });
-      } else {
+      if (values["clear-category"]) out.push(await clearCategory(c, actor, comp.id, state));
+      else {
         const keys = categoryKeys(state);
-        const key = keys.has(values.category!) ? values.category! : keys.has(values.category!.toUpperCase()) ? values.category!.toUpperCase() : null;
-        if (!key) fail(`${STATE_NAMES[state]} has no category "${values.category}". Its categories are:\n${[...keys].map(([k, n]) => `  ${k}  ${n}`).join("\n")}`);
-        if (!values.reason?.trim()) fail("Give the reason with --reason, in a sentence someone checking the filing would understand.");
-        await c.query(
-          `insert into component_categories (component_id, state, category_key, reason, decided_by) values ($1, $2, $3, $4, $5)
-           on conflict (component_id, state) do update set category_key = $3, reason = $4, decided_by = $5, decided_at = now()`,
-          [comp.id, state, key, values.reason!.trim(), values.by!.trim()],
-        );
-        out.push(`${STATE_NAMES[state]}: "${comp.stock_item}" is now ${key}, ${keys.get(key!)}.`);
-        await record(c, commandLineActor(values.by), {
-          action: "category_picked", brandId: comp.brand_id,
-          summary: `"${comp.stock_item}": ${STATE_NAMES[state]} category ${key}, ${keys.get(key!)}. ${values.reason!.trim()}`,
-          details: { componentId: comp.id, state, category: key, reason: values.reason!.trim() },
-        });
+        if (!keys.has(values.category!) && !keys.has(values.category!.toUpperCase())) {
+          fail(`${STATE_NAMES[state]} has no category "${values.category}". Its categories are:\n${[...keys].map(([k, n]) => `  ${k}  ${n}`).join("\n")}`);
+        }
+        out.push(await pickCategory(c, actor, values.by!, comp.id, state, values.category!, values.reason ?? ""));
       }
     }
 

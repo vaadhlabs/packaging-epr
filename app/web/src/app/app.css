@@ -26,3 +26,5 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); tex
 .link-form select { max-width: 220px; }
 .link-form input[type="number"] { width: 64px; }
 .note table { margin: 8px 0; }
+.pick-form { display: grid; gap: 6px; min-width: 260px; }
+.problems-inline { color: var(--warn); }

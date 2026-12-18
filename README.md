@@ -149,7 +149,7 @@ docker compose exec -T web npm run sales -- --brand "Larch Hill Apothecary" --fi
 
 Within one source, an order line counts once by order number, SKU and ship-to state, so importing an overlapping export again adds nothing. If an order's quantity has changed since the first import, the command keeps the first figure and lists the order so you can check it. Cancelled orders, orders shipped abroad, local pickups, Amazon orders not yet shipped and items with no SKU are left out and counted.
 
-The same order often turns up in two files: a wholesale order also entered in Shopify as a draft, or a Shopify order that Amazon packed and shipped. The estimate counts it once, at the largest quantity any file gives, when a file links the two. The wholesale sheet's "Shopify order" column does this. So does the merchant order ID in Amazon's report, and an Amazon order number in a Shopify order's notes or tags. When nothing links them, both count, because under-reporting is the costlier mistake. A wholesale order that matches a store order's SKU, state and quantity within a week is listed under "Maybe counted twice". Settle each one:
+The same order often turns up in two files: a wholesale order also entered in Shopify as a draft, or a Shopify order that Amazon packed and shipped. The estimate counts it once, at the largest quantity any file gives, when a file links the two. The wholesale sheet's "Shopify order" column does this. So does the merchant order ID in Amazon's report, and an Amazon order number in a Shopify order's notes or tags. When nothing links them, both count, because under-reporting is the costlier mistake. A wholesale order that matches a store order's SKU, state and quantity within a week is listed under "Maybe counted twice". Staff settle each one on the brand's "Our calls" tab, which only staff see, with a reason; or from the command line:
 
 ```bash
 docker compose exec web npm run match -- --brand "Larch Hill Apothecary" --order "Wholesale INV-2044" --with "Shopify #1004" --same --by "Raj" --reason "Same PO, entered in Shopify as a draft"
@@ -157,7 +157,7 @@ docker compose exec web npm run match -- --brand "Larch Hill Apothecary" --order
 
 Use `--separate` instead when they really are two orders. If most of a brand's Amazon orders have a Shopify twin on the same day, the estimate says so: the store is probably pulling Amazon orders in, and both files carry the same sales.
 
-Second, place each component in CAA's categories. The rules work from the spec form's material and kind of item, but CAA also splits by size and, for some plastics, colour, which the form doesn't ask. Look at a component to see where it lands in each state and what's missing:
+Second, place each component in CAA's categories. The rules work from the spec form's material and kind of item, but CAA also splits by size and, for some plastics, colour, which the form doesn't ask. The "Our calls" tab lists every component on the brand's products with where it lands in each state, puts the ones that need an answer first, and takes the yes-or-no answers and hand-picked categories, recording who gave each. Both tabs and the commands below share the rules in `app/src/packaging/decisions.ts`. From the command line, look at a component to see where it lands in each state and what's missing:
 
 ```bash
 docker compose exec web npm run component -- --component ba390f8a

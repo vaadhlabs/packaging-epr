@@ -26,6 +26,11 @@ import { STATES, STATE_NAMES, type State } from "../fees/rate-data.ts";
 import { paymentReceived, paymentRequestedToOwner, paymentRequestedToStaff, specRequestEmail } from "../mail/messages.ts";
 import { linkSpec, readSkuList, Refusal, removeSku, requestSpecs, saveSkus, unlinkSpec } from "../packaging/actions.ts";
 import { usableSpecs } from "../brand-specs.ts";
+import { clearCategory, decideMatch, pickCategory, setFacts, stateOf } from "../packaging/decisions.ts";
+import { placeComponent } from "../fees/categories.ts";
+import { categoryKeys } from "../fees/rate-data.ts";
+import { countedSales } from "../fees/estimate.ts";
+import { orderName } from "../sales/count-once.ts";
 
 export interface AppDeps {
   baseUrl: string;
@@ -313,6 +318,97 @@ export const APP_ROUTES: AppRoute[] = [
     }),
   },
   {
+    method: "GET", url: "/api/app/brands/:brandId/review", access: "brand:staff",
+    handler: async (req) => {
+      const id = req.params.brandId;
+      const comps = (await pool.query(
+        `select distinct c.id, c.stock_item, c.supplier_code, c.material, c.format, c.weight_grams, c.notes, s.name as supplier,
+                f.small_format, f.clear, f.set_by as facts_by
+           from sku_components sc join skus k on k.id = sc.sku_id join components c on c.id = sc.component_id
+           join suppliers s on s.id = c.supplier_id left join component_facts f on f.component_id = c.id
+          where k.brand_id = $1 order by s.name, c.stock_item`,
+        [id],
+      )).rows;
+      const picked = (await pool.query(
+        "select component_id, state, category_key, reason, decided_by from component_categories where component_id = any($1)",
+        [comps.map((c) => c.id)],
+      )).rows;
+      const skusOf = (await pool.query(
+        "select sc.component_id, array_agg(k.code order by k.code) as codes from sku_components sc join skus k on k.id = sc.sku_id where k.brand_id = $1 group by sc.component_id",
+        [id],
+      )).rows;
+      const components = comps.map((c) => {
+        const facts = { small: c.small_format as boolean | null, clear: c.clear as boolean | null };
+        const states = STATES.map((st) => {
+          const p = picked.find((x) => x.component_id === c.id && x.state === st);
+          if (p) return { state: st, key: p.category_key, name: categoryKeys(st).get(p.category_key) ?? p.category_key, why: p.reason, pickedBy: p.decided_by };
+          const place = placeComponent(st, c.material, c.format, facts);
+          return "key" in place
+            ? { state: st, key: place.key, name: categoryKeys(st).get(place.key) ?? place.key, why: place.why, pickedBy: null }
+            : { state: st, ask: place.ask, why: place.why };
+        });
+        return {
+          id: c.id, item: c.stock_item, supplierCode: c.supplier_code, supplier: c.supplier, notes: c.notes,
+          material: label(MATERIALS, c.material), kind: label(FORMATS, c.format), grams: Number(c.weight_grams),
+          facts, factsBy: c.facts_by, states, skus: skusOf.find((x) => x.component_id === c.id)?.codes ?? [],
+        };
+      });
+      // Components still waiting on an answer come first.
+      components.sort((a, b) => Number(b.states.some((x) => "ask" in x)) - Number(a.states.some((x) => "ask" in x)));
+      const dataYear = nextReportDataYear(new Date());
+      const counted = await countedSales(pool, id);
+      const duplicates = counted.possible
+        .filter((p) => p.orderedOn.startsWith(`${dataYear}-`))
+        .map((p) => ({ a: p.a, b: p.b, names: [orderName(p.a), orderName(p.b)], sku: p.sku, state: p.state, units: p.units, daysApart: p.daysApart }));
+      const decided = (await pool.query(
+        "select source_a, ref_a, source_b, ref_b, same, reason, decided_by, decided_at from order_matches where brand_id = $1 order by decided_at desc",
+        [id],
+      )).rows.map((m) => ({
+        names: [orderName({ source: m.source_a, ref: m.ref_a }), orderName({ source: m.source_b, ref: m.ref_b })],
+        same: m.same, reason: m.reason, by: m.decided_by, at: m.decided_at,
+      }));
+      const categories = Object.fromEntries(STATES.map((st) => [st, [...categoryKeys(st)].map(([key, name]) => ({ key, name }))]));
+      return { dataYear, components, categories, duplicates, decided };
+    },
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/components/:componentId/facts", access: "brand:staff",
+    handler: (req, reply, v) => refusing(reply, async () => {
+      const { brandId, componentId } = req.params;
+      await onBrand(brandId, componentId);
+      const yn = (x: unknown) => (x === true || x === false ? x : null);
+      const message = await withTransaction((c) => setFacts(c, personActor(v), v.name ?? v.email, componentId,
+        { small: yn(req.body?.small), clear: yn(req.body?.clear), note: str(req.body?.note) }, brandId));
+      return { message };
+    }),
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/components/:componentId/category", access: "brand:staff",
+    handler: (req, reply, v) => refusing(reply, async () => {
+      const { brandId, componentId } = req.params;
+      await onBrand(brandId, componentId);
+      const state = stateOf(req.body?.state);
+      const message = await withTransaction((c) => req.body?.clear === true
+        ? clearCategory(c, personActor(v), componentId, state, brandId)
+        : pickCategory(c, personActor(v), v.name ?? v.email, componentId, state, String(req.body?.key ?? ""), String(req.body?.reason ?? ""), brandId));
+      return { message };
+    }),
+  },
+  {
+    method: "POST", url: "/api/app/brands/:brandId/matches", access: "brand:staff",
+    handler: (req, reply, v) => refusing(reply, async () => {
+      const order = (x: unknown) => {
+        const o = x as { source?: unknown; ref?: unknown } | null;
+        if (!o || typeof o.ref !== "string" || typeof o.source !== "string") throw new Refusal("Name both orders.");
+        return { source: o.source as SalesSource, ref: o.ref };
+      };
+      if (typeof req.body?.same !== "boolean") throw new Refusal("Say whether they're the same order.");
+      const message = await withTransaction((c) => decideMatch(c, personActor(v), v.name ?? v.email, req.params.brandId,
+        order(req.body?.a), order(req.body?.b), req.body!.same as boolean, String(req.body?.reason ?? "")));
+      return { message };
+    }),
+  },
+  {
     method: "GET", url: "/api/app/brands/:brandId/activity", access: "brand:read",
     handler: async (req, _reply, v) => ({
       // Staff see every open alert; the brand's own people see the ones meant for them.
@@ -559,6 +655,16 @@ async function emailRequest(deps: AppDeps, brandId: string, requestId: string, v
   await pool.query("update spec_requests set emailed_at = now() where id = $1", [requestId]);
   await record(pool, personActor(v), { action: "spec_request_emailed", brandId, summary: `Emailed the spec request to ${r.contact_email}`, details: { requestId } });
   return r.contact_email;
+}
+
+/** A component staff may decide on from this brand's screens: one on its products. */
+async function onBrand(brandId: string, componentId: string): Promise<void> {
+  if (!UUID.test(componentId)) throw new Refusal("There's no such component on this brand's products.", 404);
+  const r = await pool.query(
+    "select 1 from sku_components sc join skus k on k.id = sc.sku_id where k.brand_id = $1 and sc.component_id = $2 limit 1",
+    [brandId, componentId],
+  );
+  if (!r.rowCount) throw new Refusal("There's no such component on this brand's products.", 404);
 }
 
 async function ownerCount(c: { query: typeof pool.query }, brandId: string): Promise<number> {

@@ -307,3 +307,36 @@ test("the new brand lists its products, asks a supplier, and links what comes ba
   assert.ok(events.some((x: string) => x.startsWith(`Asked Jar Works ${run} for specs`)));
   assert.ok(events.some((x: string) => x === `QC-AB-10 now uses 1 x "10 oz glass jar" (Jar Works ${run})`));
 });
+
+test("staff answer the questions the rules leave open, and settle look-alike orders", async () => {
+  const base = `/api/app/brands/${signedUpId}`;
+  assert.equal((await call(`${base}/review`, { cookie: signedUp })).status, 403, "owners can't open our calls");
+  const review = await call(`${base}/review`, { cookie: staff });
+  assert.equal(review.status, 200, JSON.stringify(review.body).slice(0, 300));
+  const jar = review.body.components.find((c: { item: string }) => c.item === "10 oz glass jar");
+  assert.ok(jar.states.every((s: { ask?: string }) => s.ask === "small"), "a jar needs the small-format answer first");
+  const facts = await call(`${base}/components/${jar.id}/facts`, { method: "POST", cookie: staff, body: { small: false } });
+  assert.equal(facts.status, 200, JSON.stringify(facts.body));
+  const after = (await call(`${base}/review`, { cookie: staff })).body.components.find((c: { id: string }) => c.id === jar.id);
+  assert.ok(after.states.every((s: { key?: string }) => s.key), JSON.stringify(after.states));
+
+  const pick = await call(`${base}/components/${jar.id}/category`, { method: "POST", cookie: staff, body: { state: "CO", key: after.states.find((s: { state: string }) => s.state === "CO").key, reason: "Checked the sample jar" } });
+  assert.equal(pick.status, 200, JSON.stringify(pick.body));
+  const picked = (await call(`${base}/review`, { cookie: staff })).body.components.find((c: { id: string }) => c.id === jar.id);
+  assert.match(picked.states.find((s: { state: string }) => s.state === "CO").pickedBy, /\S/);
+  const cleared = await call(`${base}/components/${jar.id}/category`, { method: "POST", cookie: staff, body: { state: "CO", clear: true } });
+  assert.match(cleared.body.message, /The rules decide it again/);
+  // A component on another brand's products can't be decided from this brand's page.
+  const other = (await call(`/api/app/brands/${quillCreekId}/review`, { cookie: staff })).body;
+  const theirs = other.components[0];
+  assert.equal((await call(`${base}/components/${theirs.id}/facts`, { method: "POST", cookie: staff, body: { small: true } })).status, 404);
+
+  if (other.duplicates.length > 0) {
+    const d = other.duplicates[0];
+    const settle = await call(`/api/app/brands/${quillCreekId}/matches`, { method: "POST", cookie: staff, body: { a: d.a, b: d.b, same: false, reason: "Two pallets, two invoices" } });
+    assert.equal(settle.status, 200, JSON.stringify(settle.body));
+    const again = (await call(`/api/app/brands/${quillCreekId}/review`, { cookie: staff })).body;
+    assert.equal(again.duplicates.length, other.duplicates.length - 1);
+    assert.ok(again.decided.some((m: { reason: string }) => m.reason === "Two pallets, two invoices"));
+  }
+});

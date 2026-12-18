@@ -60,12 +60,12 @@ export function alertsFor(s: BrandSituation): AlertCandidate[] {
   for (const [id, u] of unplaced) {
     out.push({
       kind: "needs_category", key: id, audience: "staff",
-      message: `"${u.item}" (${id}) can't be priced in ${[...u.states].join(", ")} yet. ${u.why}`,
+      message: `"${u.item}" (${id}) can't be priced in ${[...u.states].join(", ")} yet. ${u.why} Answer it on ${s.brand}'s Our calls tab.`,
     });
   }
 
   for (const st of s.estimate.states) {
-    for (const d of st.possibleDuplicates) out.push({ kind: "maybe_duplicate", key: `${st.state}:${d.slice(0, 120)}`, audience: "staff", message: `${s.brand}, ${STATE_NAMES[st.state]}: ${d}` });
+    for (const d of st.possibleDuplicates) out.push({ kind: "maybe_duplicate", key: `${st.state}:${d.slice(0, 120)}`, audience: "staff", message: `${s.brand}, ${STATE_NAMES[st.state]}: ${d} Settle it on the brand's Our calls tab.` });
   }
 
   const unknown = new Map<string, number>();
